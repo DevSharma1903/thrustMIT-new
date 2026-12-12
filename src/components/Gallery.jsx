@@ -1,21 +1,13 @@
 import React, { useState, useEffect } from 'react';
+import { homeGalleryItems as images } from '../data/media.js';
 
 const Gallery = ({ onNavigateToGallery }) => {
   const [currentImage, setCurrentImage] = useState(0);
   const [isTimerActive, setIsTimerActive] = useState(true);
   const [timerKey, setTimerKey] = useState(0); // Key to force timer restart
-  
+
   // Replace these filenames with your actual image filenames from the public folder
-  const images = [
-    { id: 0, src: "https://pub-5e90a2f5e8c44905a47c1b15177024fe.r2.dev/public/gallery/i1.jpg", title: "", description: "" },
-    { id: 1, src: "https://pub-5e90a2f5e8c44905a47c1b15177024fe.r2.dev/public/gallery/i2.webp", title: "", description: "" },
-    { id: 2, src: "https://pub-5e90a2f5e8c44905a47c1b15177024fe.r2.dev/public/gallery/i3.webp", title: "", description: "" },
-    { id: 3, src: "https://pub-5e90a2f5e8c44905a47c1b15177024fe.r2.dev/public/gallery/i4.webp", title: "", description: "" },
-    { id: 4, src: "https://pub-5e90a2f5e8c44905a47c1b15177024fe.r2.dev/public/gallery/i5.webp", title: "", description: "" },
-    { id: 5, src: "https://pub-5e90a2f5e8c44905a47c1b15177024fe.r2.dev/public/gallery/i6.webp", title: "", description: "" },
-    { id: 6, src: "https://pub-5e90a2f5e8c44905a47c1b15177024fe.r2.dev/public/gallery/i7.webp", title: "", description: "" },
-    { id: 7, src: "https://pub-5e90a2f5e8c44905a47c1b15177024fe.r2.dev/public/gallery/i8.webp", title: "", description: "" }
-  ];
+
 
   // Font loading
   useEffect(() => {
@@ -57,10 +49,10 @@ const Gallery = ({ onNavigateToGallery }) => {
           {/* Main Image Display - Larger with proper aspect ratio */}
           <div className="bg-black rounded-xl overflow-hidden mb-6 border border-white/10 relative" style={{ minHeight: '500px', maxHeight: '70vh' }}>
             <div className="w-full h-full flex items-center justify-center p-4">
-              <img 
+              <img
                 src={images[currentImage].src}
-                alt={images[currentImage].title} 
-                className="max-w-full max-h-[65vh] object-contain" 
+                alt={images[currentImage].title}
+                className="max-w-full max-h-[65vh] object-contain"
               />
             </div>
             <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-transparent to-transparent opacity-100 pointer-events-none">
@@ -77,19 +69,19 @@ const Gallery = ({ onNavigateToGallery }) => {
 
           <div className="grid grid-cols-4 md:grid-cols-8 gap-2">
             {images.map((img, i) => (
-              <button 
-                key={i} 
-                onClick={() => handleImageClick(i)} 
+              <button
+                key={i}
+                onClick={() => handleImageClick(i)}
                 className={`aspect-square bg-gradient-to-br from-gray-800 to-gray-900 rounded-lg overflow-hidden border-2 transition-all hover:scale-105 group relative ${
-                  currentImage === i 
-                    ? 'border-blue-600 shadow-lg shadow-blue-600/50' 
+                  currentImage === i
+                    ? 'border-blue-600 shadow-lg shadow-blue-600/50'
                     : 'border-transparent hover:border-blue-600/30'
                 }`}
               >
-                <img 
+                <img
                   src={img.src}
-                  alt={img.title} 
-                  className="w-full h-full object-cover transition-all" 
+                  alt={img.title}
+                  className="w-full h-full object-cover transition-all"
                 />
                 <div className="absolute inset-0 bg-black/60 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center">
                   <span className="text-xs font-bold text-white text-center px-1" style={{ fontFamily: 'Rajdhani, sans-serif' }}>
@@ -102,7 +94,7 @@ const Gallery = ({ onNavigateToGallery }) => {
 
           {/* View Full Gallery Button */}
           <div className="flex justify-center mt-10">
-            <button 
+            <button
               onClick={() => {
                 if (onNavigateToGallery) {
                   onNavigateToGallery();

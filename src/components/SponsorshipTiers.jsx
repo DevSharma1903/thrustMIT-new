@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import { sponsorshipTiers as tiers } from '../data/sponsors.js';
 import { Rocket, Zap, Flame, Star, Check } from 'lucide-react';
 
 const SponsorshipTiers = () => {
@@ -13,83 +14,7 @@ const SponsorshipTiers = () => {
     document.head.appendChild(link);
   }, []);
 
-  const tiers = [
-    {
-      name: 'Subsonic Partner',
-      color: 'blue',
-      gradient: 'from-blue-600 to-blue-800',
-      glow: 'shadow-blue-600/50',
-      deliverables: [
-        'Logo on Website Sponsors Page',
-        'Individual Social Media Thank You Post',
-        'Logo on Team T-Shirts / Apparel: Small',
-        'Logo on Competition Banners: Small',
-        'Logo on Rocket: Small'
-      ],
-      price: '₹20k – ₹50k',
-      description: 'Start your journey with us'
-    },
-    {
-      name: 'Transonic Partner',
-      color: 'blue',
-      gradient: 'from-blue-600 to-blue-800',
-      glow: 'shadow-blue-600/50',
-      deliverables: [
-        'Logo on Website Sponsors Page',
-        'Individual Social Media Thank You Post',
-        'Logo Placement on Livestream Overlay',
-        'Dedicated Blog Post and Collaboration Instagram Reel',
-        'Logo on Team T-Shirts / Apparel: Medium',
-        'Logo on Competition Banners: Medium',
-        'Logo on Rocket: Medium'
-      ],
-      price: '₹50k – ₹1L',
-      description: 'Breaking the sound barrier of innovation',
-      featured: true,
-      premium: true
-    },
-    {
-      name: 'Supersonic Partner',
-      color: 'blue',
-      gradient: 'from-blue-600 to-blue-800',
-      glow: 'shadow-blue-600/50',
-      deliverables: [
-        'Logo on Website Sponsors Page',
-        'Individual Social Media Thank You Post',
-        'Logo Placement on Livestream Overlay',
-        'Dedicated Blog Post and Collaboration Instagram Reel',
-        'LinkedIn Article / Post Mention',
-        'Logo on Team T-Shirts / Apparel: Large',
-        'Logo on Competition Banners: Large',
-        'Logo on Rocket: Large',
-        'Featured in Project Video / Team Documentary',
-        '"Presented By" Tagline in Project Videos'
-      ],
-      price: '₹1L+',
-      description: 'Accelerating beyond expectations'
-    },
-    {
-      name: 'Travel Partner',
-      color: 'purple',
-      gradient: 'from-purple-600 to-purple-800',
-      glow: 'shadow-purple-600/50',
-      deliverables: [
-        'Logo on Website Sponsors Page',
-        'Individual Social Media Thank You Post',
-        'Logo Placement on Livestream Overlay',
-        'Dedicated Blog Post and Collaboration Instagram Reel',
-        'LinkedIn Article / Post Mention',
-        'Logo on Team T-Shirts / Apparel: Large',
-        'Logo on Competition Banners: Large',
-        'Logo on Rocket: Large',
-        'Featured in Project Video / Team Documentary',
-        '"Presented By" Tagline in Project Videos',
-        '"Official Partner" Mention in Public Events'
-      ],
-      price: 'Custom Package',
-      description: 'Complete partnership experience'
-    }
-  ];
+
 
   return (
     <section className="relative min-h-screen bg-black py-20 px-4 overflow-hidden">
@@ -180,7 +105,7 @@ const SponsorshipTiers = () => {
                         <div
                           key={i}
                           className={`flex items-start gap-3 transition-all duration-500`}
-                          style={{ 
+                          style={{
                             transitionDelay: isActive ? `${i * 50}ms` : '0ms',
                             opacity: isActive ? 1 : 0.7
                           }}
@@ -292,7 +217,7 @@ const SponsorshipTiers = () => {
                     <td className="p-6 text-center"><Check size={20} className="inline text-blue-600" /></td>
                     <td className="p-6 text-center"><Check size={20} className="inline text-purple-600" /></td>
                   </tr>
-                  
+
                   <tr className="bg-green-900/20">
                     <td colSpan="5" className="p-4 text-blue-600 font-bold text-sm" style={{ fontFamily: 'Rajdhani, sans-serif', fontWeight: 600 }}>
                       PHYSICAL BRANDING

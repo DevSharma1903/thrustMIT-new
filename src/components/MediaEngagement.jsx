@@ -1,55 +1,11 @@
 import React, { useState, useEffect, useRef } from 'react';
+import { mediaItems } from '../data/media.js';
 import { Youtube, Instagram, Sparkles, Play, Eye, Heart, MessageCircle, Send } from 'lucide-react';
 import { motion } from "framer-motion";
 
 const INSTAGRAM_REELS_URL = 'https://www.instagram.com/your_handle/reels/'; // ← replace with your Instagram reels URL
 
-const mediaItems = [
-  { 
-    type: 'youtube', 
-    id: 'cdoSWKQIHuc', 
-    title: 'Launch To Survive',
-    subtitle: 'Episode 1: Pilot',
-    size: 'large'
-  },
-  { 
-    type: 'youtube',
-    id: 'JitTxBJrcqw', 
-    title: 'VayuVega',
-    subtitle: 'Video Challenge',
-    size: 'medium'
-  },
-  { 
-    type: 'instagram-video', 
-    url: 'https://pub-5e90a2f5e8c44905a47c1b15177024fe.r2.dev/public/video/spark.mp4', 
-    title: 'Working on it',
-    subtitle: 'Mom: What do you even do in college??',
-    size: 'medium',
-    link: 'https://www.instagram.com/p/DUlzhbwk3TD/',
-  },
-  {
-    type: 'youtube', 
-    id: 'PFUFqONfS50', 
-    title: 'AgniAstra',
-    subtitle: 'Video Challenge',
-    size: 'third'
-  },
-  {
-    type: 'youtube',
-    id: 'h6kPj1NTjTo',        
-    title: 'Altair',
-    subtitle: 'Video Challenge',
-    size: 'third'
-  },
-  {
-    type: 'instagram-video',
-    url: 'https://pub-5e90a2f5e8c44905a47c1b15177024fe.r2.dev/public/video/topview.mp4', 
-    title: 'Project Kali',
-    subtitle: 'N-class motor test',
-    size: 'third',
-    link: 'https://www.instagram.com/p/DVV5v-2k-bV/',
-  },
-];
+
 
 
 const GlitchText = ({ children, className = "" }) => {

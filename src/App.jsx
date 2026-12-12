@@ -1,346 +1,143 @@
-import React, { useState, useEffect } from 'react';
-import AOS from 'aos';
-import 'aos/dist/aos.css';
-import Header from './components/Header';
-import Hero from './components/Hero';
-import About from './components/About';
-import Subsystems from './components/Subsystems';
-import Projects from './components/Projects';
-import Sponsors from './components/Sponsors';
-import Gallery from './components/Gallery';
-import GalleryPage from './components/GalleryPage';
-import Contact from './components/Contact';
-import Footer from './components/Footer';
-import SponsorshipTiers from './components/SponsorshipTiers';
-// import RocketWiki from './components/RocketWiki'; 
-import ComingSoon from './components/ComingSoon'; 
-import JoinTeam from './components/JoinTeam';
-import Team from './components/Team';
-import Alumni from './components/Alumni';
-import WikiCard from './components/WikiCard';
-import ProjectDetail from './components/ProjectDetail';
-import Blog from './components/Blog';
-import RecruitmentModal from './components/RecruitmentModal';
+import { useCallback, useEffect, useRef, useState } from 'react';
+import Lenis from 'lenis';
+import gsap from 'gsap';
+import Header from './components/Header.jsx';
+import Footer from './components/Footer.jsx';
+import HomePage from './components/HomePage.jsx';
+import Team from './components/Team.jsx';
+import Alumni from './components/Alumni.jsx';
+import JoinTeam from './components/JoinTeam.jsx';
+import Blog from './components/Blog.jsx';
+import GalleryPage from './components/GalleryPage.jsx';
+import ProjectDetail from './components/ProjectDetail.jsx';
+import ComingSoon from './components/ComingSoon.jsx';
+import NotFoundPage from './components/NotFoundPage.jsx';
+import SeoHead from './components/SeoHead.jsx';
+import { getArchivedProject } from './data/projects.js';
+import { shellContent } from './data/site.js';
 
-export default function App() {
-  const [currentPage, setCurrentPage] = useState('home');
+const resolveRoute = (path) => {
+  const normalizedPath = path.replace(/\/+$/, '') || '/';
+  const routes = {
+    '/': 'home',
+    '/team': 'team',
+    '/alumni': 'alumni',
+    '/join': 'join',
+    '/blog': 'blog',
+    '/gallery': 'gallery',
+    '/rocket-wiki': 'wiki',
+    '/404': 'not-found'
+  };
+
+  if (routes[normalizedPath]) return { page: routes[normalizedPath], path: normalizedPath };
+  if (normalizedPath.startsWith('/projects/')) {
+    const projectId = normalizedPath.slice('/projects/'.length);
+    if (getArchivedProject(projectId)) return { page: 'project-detail', projectId, path: normalizedPath };
+  }
+
+  return { page: 'not-found', path: normalizedPath };
+};
+
+const App = () => {
+  const [route, setRoute] = useState(() => resolveRoute(window.location.pathname));
   const [selectedAlumniYear, setSelectedAlumniYear] = useState(null);
-  const [selectedProjectId, setSelectedProjectId] = useState(null);
-  const [pendingSection, setPendingSection] = useState(null);
-  const [recruitmentModalOpen, setRecruitmentModalOpen] = useState(false);
-  const [recruitmentModalMessage, setRecruitmentModalMessage] = useState('Recruitments have not yet started. Stay tuned!');
+  const [pendingSection, setPendingSection] = useState(() => window.location.hash.slice(1));
+  const lenisRef = useRef(null);
 
-  // Initialize AOS and prevent overscroll bounce effect
   useEffect(() => {
-    // Initialize AOS
-    AOS.init({
-      duration: 1000,
-      once: true,
-      offset: 100,
-      easing: 'ease-out-cubic'
+    const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+    const finePointer = window.matchMedia('(hover: hover) and (pointer: fine)');
+    if (reducedMotion.matches || !finePointer.matches) return undefined;
+
+    const lenis = new Lenis({
+      autoRaf: false,
+      anchors: true,
+      smoothWheel: true,
+      syncTouch: false,
+      wheelMultiplier: 0.9,
+      lerp: 0.11,
+      respectReducedMotion: true,
+      stopInertiaOnNavigate: true
     });
-    
-    // Prevent bounce/rubber-band scrolling on the entire page
-    document.body.style.overscrollBehavior = 'none';
-    document.documentElement.style.overscrollBehavior = 'none';
-    
+    lenisRef.current = lenis;
+
+    const tick = (time) => lenis.raf(time * 1000);
+    gsap.ticker.add(tick);
+    gsap.ticker.lagSmoothing(0);
+
     return () => {
-      document.body.style.overscrollBehavior = '';
-      document.documentElement.style.overscrollBehavior = '';
+      gsap.ticker.remove(tick);
+      gsap.ticker.lagSmoothing(500, 33);
+      lenis.destroy();
+      lenisRef.current = null;
     };
   }, []);
 
-  // Handle browser back/forward buttons
   useEffect(() => {
     const handlePopState = () => {
-      const path = window.location.pathname;
-      if (path === '/rocket-wiki' || path.includes('rocket-wiki')) {
-        setCurrentPage('rocket-wiki');
-      } else if (path === '/team' || path.includes('team')) {
-        setCurrentPage('team');
-      } else if (path === '/alumni' || path.includes('alumni')) {
-        setCurrentPage('alumni');
-      } else if (path === '/join' || path.includes('join')) {
-        setCurrentPage('join');
-      } else if (path === '/blog' || path.includes('blog')) {
-        setCurrentPage('blog');
-      } else if (path.includes('/projects/')) {
-        const projectId = path.split('/projects/')[1];
-        setCurrentPage('project-detail');
-        setSelectedProjectId(projectId);
-      } else if (path === '/gallery' || path.includes('/gallery')) {
-        setCurrentPage('gallery');
-      } else {
-        setCurrentPage('home');
-        setSelectedAlumniYear(null);
-        setSelectedProjectId(null);
+      const nextRoute = resolveRoute(window.location.pathname);
+      setRoute(nextRoute);
+      setPendingSection(window.location.hash.slice(1));
+      if (nextRoute.page !== 'alumni') setSelectedAlumniYear(null);
+      if (!window.location.hash) {
+        if (lenisRef.current) lenisRef.current.scrollTo(0, { immediate: true });
+        else window.scrollTo({ top: 0, behavior: 'instant' });
       }
     };
-
-    handlePopState();
     window.addEventListener('popstate', handlePopState);
     return () => window.removeEventListener('popstate', handlePopState);
   }, []);
 
-  // Scroll to section after page loads
   useEffect(() => {
-    if (currentPage === 'home' && pendingSection) {
-      // Small delay to ensure DOM is ready
-      setTimeout(() => {
-        scrollToSection(pendingSection);
-        setPendingSection(null);
-      }, 100);
-    }
-  }, [currentPage, pendingSection]);
-
-  // Navigate function to change pages
-  const navigate = (page, dataParam) => {
-    setCurrentPage(page);
-    
-    if (page === 'rocket-wiki') {
-      window.history.pushState({}, '', '/rocket-wiki');
-    } else if (page === 'team') {
-      window.history.pushState({}, '', '/team');
-    } else if (page === 'alumni') {
-      window.history.pushState({}, '', '/alumni');
-      if (dataParam) {
-        setSelectedAlumniYear(dataParam);
+    if (pendingSection) {
+      const section = document.getElementById(pendingSection);
+      if (section) {
+        if (lenisRef.current) lenisRef.current.scrollTo(section, { offset: -96 });
+        else section.scrollIntoView({ behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' });
       }
-    } else if (page === 'join') {
-      window.history.pushState({}, '', '/join');
-    } else if (page === 'blog') {
-      window.history.pushState({}, '', '/blog');
-    } else if (page === 'project-detail') {
-      if (dataParam) {
-        setSelectedProjectId(dataParam);
-        window.history.pushState({}, '', `/projects/${dataParam}`);
-      }
-    } else if (page === 'gallery') {
-      window.history.pushState({}, '', '/gallery');
-    } else {
-      window.history.pushState({}, '', '/');
-      setSelectedAlumniYear(null);
-      setSelectedProjectId(null);
+      setPendingSection('');
     }
-    
-    window.scrollTo(0, 0);
-  };
+  }, [route, pendingSection]);
 
-  // Enhanced navigate home that can also scroll to a section
-  const navigateHome = (sectionId = null) => {
-    if (sectionId) {
-      setPendingSection(sectionId);
+  const navigate = useCallback((href, options = {}) => {
+    const target = new URL(href, window.location.origin);
+    const nextRoute = resolveRoute(target.pathname);
+    if (options.alumniYear) setSelectedAlumniYear(options.alumniYear);
+    else if (nextRoute.page !== 'alumni') setSelectedAlumniYear(null);
+
+    window.history.pushState({}, '', `${target.pathname}${target.hash}`);
+    setRoute(nextRoute);
+    setPendingSection(target.hash.slice(1));
+
+    if (!target.hash) {
+      if (lenisRef.current) lenisRef.current.scrollTo(0, { immediate: true });
+      else window.scrollTo({ top: 0, behavior: 'instant' });
     }
-    navigate('home');
-  };
+  }, []);
 
-  // Handle section scrolling on home page
-  const scrollToSection = (sectionId) => {
-    // Clear any hash from URL
-    window.history.replaceState({}, '', '/');
-    
-    // Scroll to section
-    const element = document.getElementById(sectionId);
-    if (element) {
-      const offset = 80; // Header height
-      const elementPosition = element.getBoundingClientRect().top;
-      const offsetPosition = elementPosition + window.pageYOffset - offset;
-
-      window.scrollTo({
-        top: offsetPosition,
-        behavior: 'smooth'
-      });
+  const renderPage = () => {
+    switch (route.page) {
+      case 'home': return <HomePage onNavigate={navigate} />;
+      case 'team': return <Team onNavigate={navigate} />;
+      case 'alumni': return <Alumni initialYear={selectedAlumniYear} />;
+      case 'join': return <JoinTeam onNavigate={navigate} />;
+      case 'blog': return <Blog />;
+      case 'gallery': return <GalleryPage />;
+      case 'project-detail': return <ProjectDetail projectId={route.projectId} onNavigate={navigate} />;
+      case 'wiki': return <ComingSoon onNavigate={navigate} />;
+      default: return <NotFoundPage onNavigate={navigate} />;
     }
   };
-
-  // Common navigation props for all pages
-  const commonHeaderProps = {
-    onNavigateToTeam: () => navigate('team'),
-    onNavigateToAlumni: (year) => navigate('alumni', year),
-    onNavigateToJoin: () => navigate('join'),
-    onNavigateToRocketWiki: () => navigate('rocket-wiki'),
-    onNavigateToBlog: () => navigate('blog'),
-    onNavigateToGallery: () => navigate('gallery'),
-    onNavigateHome: navigateHome,
-    onScrollToSection: scrollToSection,
-    currentPage: currentPage
-  };
-
-  // Recruitment modal controls
-  const openRecruitmentModal = (message) => {
-    if (message) setRecruitmentModalMessage(message);
-    setRecruitmentModalOpen(true);
-  };
-
-  const closeRecruitmentModal = () => {
-    setRecruitmentModalOpen(false);
-  };
-
-  // expose modal opener to header and child pages
-  commonHeaderProps.onShowRecruitmentModal = openRecruitmentModal;
-
-  const renderRecruitmentModal = () => (
-    <RecruitmentModal open={recruitmentModalOpen} message={recruitmentModalMessage} onClose={closeRecruitmentModal} />
-  );
-
-  // Render different pages based on current route
-  if (currentPage === 'project-detail') {
-    return (
-      <>
-        <ProjectDetail 
-          Header={Header}
-          Footer={Footer}
-          projectId={selectedProjectId}
-          onNavigateHome={navigateHome}
-          onScrollToSection={scrollToSection}
-          onNavigateToRocketWiki={() => navigate('rocket-wiki')}
-          onNavigateToBlog={() => navigate('blog')}
-          onNavigateToProjects={() => navigateHome('projects')}
-          onNavigateToProject={(projectId) => navigate('project-detail', projectId)}
-          headerProps={commonHeaderProps}
-        />
-        {renderRecruitmentModal()}
-      </>
-    );
-  }
-
-  if (currentPage === 'rocket-wiki') {
-    // COMING SOON PAGE (Currently Active)
-    // To switch back to the full Rocket Wiki, comment out the ComingSoon block below
-    // and uncomment the RocketWiki block
-    return (
-      <ComingSoon 
-        Header={Header}
-        onNavigateHome={() => navigate('home')}
-        headerProps={commonHeaderProps}
-      />
-    );
-
-    // FULL ROCKET WIKI PAGE (Commented Out)
-    // Uncomment this block when ready to show the full wiki
-    /* return (
-      <RocketWiki 
-        Header={Header}
-        Footer={Footer}
-        onNavigateHome={() => navigate('home')}
-        onNavigateToAlumni={(year) => navigate('alumni', year)}
-        headerProps={commonHeaderProps}
-      />
-    ); */
-  }
-
-  if (currentPage === 'team') {
-    return (
-      <>
-        <Team 
-          Header={Header}
-          Footer={Footer}
-          onNavigateHome={navigateHome}
-          onScrollToSection={scrollToSection}
-          onNavigateToRocketWiki={() => navigate('rocket-wiki')}
-          onNavigateToBlog={() => navigate('blog')}
-          onNavigateToJoinTeam={() => navigate('join')} 
-          headerProps={commonHeaderProps}
-        />
-        {renderRecruitmentModal()}
-      </>
-    );
-  }
-
-  if (currentPage === 'alumni') {
-    return (
-      <>
-        <Alumni 
-          Header={Header}
-          Footer={Footer}
-          initialYear={selectedAlumniYear} 
-          onNavigateHome={navigateHome}
-          onScrollToSection={scrollToSection}
-          onNavigateToRocketWiki={() => navigate('rocket-wiki')}
-          onNavigateToBlog={() => navigate('blog')}
-          onNavigateToAlumni={(year) => navigate('alumni', year)}
-          headerProps={commonHeaderProps}
-        />
-        {renderRecruitmentModal()}
-      </>
-    );
-  }
-
-  if (currentPage === 'join') {
-    return (
-      <>
-        <JoinTeam 
-          Header={Header}
-          Footer={Footer}
-          onNavigateHome={() => navigate('home')}
-          headerProps={commonHeaderProps}
-        />
-        {renderRecruitmentModal()}
-      </>
-    );
-  }
-
-  if (currentPage === 'blog') {
-    return (
-      <>
-        <Blog 
-          Header={Header}
-          Footer={Footer}
-          onNavigateHome={() => navigate('home')}
-          headerProps={commonHeaderProps}
-        />
-        {renderRecruitmentModal()}
-      </>
-    );
-  }
-
-  if (currentPage === 'gallery') {
-    return (
-      <>
-        <GalleryPage
-          Header={Header}
-          Footer={Footer}
-          onNavigateHome={navigateHome}
-          onScrollToSection={scrollToSection}
-          onNavigateToRocketWiki={() => navigate('rocket-wiki')}
-          onNavigateToBlog={() => navigate('blog')}
-          headerProps={commonHeaderProps}
-        />
-        {renderRecruitmentModal()}
-      </>
-    );
-  }
 
   return (
-    <div className="bg-black text-white min-h-screen w-full relative" style={{ overflowX: 'clip' }}>
-      <Header 
-        {...commonHeaderProps}
-        onScrollToSection={scrollToSection}
-      />
-      <Hero 
-        onNavigateToRocketWiki={() => navigate('rocket-wiki')}
-        onShowRecruitmentModal={openRecruitmentModal}
-      />
-      <About />
-      <Subsystems />
-      <Projects onNavigateToProject={(projectId) => navigate('project-detail', projectId)} />
-      <Sponsors />
-      <SponsorshipTiers />
-      <Gallery onNavigateToGallery={() => navigate('gallery')} />
-      <Contact />
-      <WikiCard 
-        onNavigateToRocketWiki={() => navigate('rocket-wiki')}
-        onScrollToSection={scrollToSection}
-        onNavigateHome={navigateHome}
-        currentPage={currentPage}
-      />
-      <Footer
-        onNavigateToRocketWiki={() => navigate('rocket-wiki')}
-        onNavigateToBlog={() => navigate('blog')}
-        onScrollToSection={scrollToSection}
-        onNavigateHome={navigateHome}
-      />
-      {renderRecruitmentModal()}
+    <div className="app-shell">
+      <SeoHead path={route.path} />
+      <a className="skip-link" href="#main-content">{shellContent.skipToContent}</a>
+      <Header currentPage={route.page} onNavigate={navigate} />
+      <main id="main-content" className="site-main" tabIndex="-1">{renderPage()}</main>
+      <Footer onNavigate={navigate} />
     </div>
   );
-}
+};
+
+export default App;
