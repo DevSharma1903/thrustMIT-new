@@ -3,10 +3,9 @@ import { routeContent, siteInfo } from '../data/site.js';
 import { galleryItems } from '../data/media.js';
 import { projectsIndexPath } from '../projectArchiveRoute.js';
 import StageErrorBoundary from './StageErrorBoundary.jsx';
-import LiquidReveal from './LiquidReveal.jsx';
+import EarthIntro from './EarthIntro.jsx';
 
 const CurrentProjectCanvas = lazy(() => import('./CurrentProjectCanvas.jsx'));
-const HydraCardSwirls = lazy(() => import('./HydraCardSwirls.jsx'));
 const stagePoster = '/posters/current-project-study.webp';
 
 const supportsAnimatedStage = () => {
@@ -86,7 +85,7 @@ const CardSymbol = ({ kind }) => (
   </svg>
 );
 
-const HomePage = ({ onNavigate, onOpenInquiry, onOpenCardPage, onCloseCardPage, onStageReady, embeddedPage, embeddedPagePath, introReady }) => {
+const HomePage = ({ onNavigate, onOpenInquiry, onOpenCardPage, onCloseCardPage, embeddedPage, embeddedPagePath, introReady }) => {
   const homeRef = useRef(null);
   const floatingCardRefs = useRef([]);
   const floatingCardMotionRefs = useRef(floatingCards.map(() => ({
@@ -101,9 +100,9 @@ const HomePage = ({ onNavigate, onOpenInquiry, onOpenCardPage, onCloseCardPage, 
   const motionRef = useRef({ scroll: 0, scrollVelocity: 0, mouseX: 0, mouseY: 0, pointerScreenX: 0, pointerScreenY: 0, pointerActive: false, reducedMotion: false });
   const [documentVisible, setDocumentVisible] = useState(() => !document.hidden);
   const [stageEligible, setStageEligible] = useState(() => supportsAnimatedStage());
+  const [stageActive, setStageActive] = useState(false);
+  const [stageCanvasMounted, setStageCanvasMounted] = useState(false);
   const [expandedCardId, setExpandedCardId] = useState(null);
-  const [activeRevealCardId, setActiveRevealCardId] = useState(null);
-  const [revealedCardIds, setRevealedCardIds] = useState(() => new Set());
   const [sharedTitle, setSharedTitle] = useState(null);
   const [expansionPhase, setExpansionPhase] = useState('closed');
   const [expansionRect, setExpansionRect] = useState(null);
@@ -115,18 +114,20 @@ const HomePage = ({ onNavigate, onOpenInquiry, onOpenCardPage, onCloseCardPage, 
   const lastTriggerRef = useRef(null);
   const closeTimerRef = useRef(0);
   const routeTimerRef = useRef(0);
-  const revealTimerRef = useRef(0);
 
   useEffect(() => {
-    if (!stageEligible) onStageReady?.();
-  }, [stageEligible, onStageReady]);
+    if (!stageActive || !stageEligible) {
+      setStageCanvasMounted(false);
+      return undefined;
+    }
+    const frame = window.requestAnimationFrame(() => setStageCanvasMounted(true));
+    return () => window.cancelAnimationFrame(frame);
+  }, [stageActive, stageEligible]);
 
 
   const openFloatingCard = (cardId, event) => {
     const card = floatingCardRefs.current[floatingCards.findIndex((item) => item.id === cardId)];
     if (!card || expandedCardIdRef.current) return;
-    window.clearTimeout(revealTimerRef.current);
-    setActiveRevealCardId(null);
     const rect = card.getBoundingClientRect();
     lastTriggerRef.current = event.currentTarget;
     expandedCardIdRef.current = cardId;
@@ -291,8 +292,10 @@ const HomePage = ({ onNavigate, onOpenInquiry, onOpenCardPage, onCloseCardPage, 
 
     const updateScroll = () => {
       const page = homeRef.current;
-      const maxScroll = Math.max((page?.scrollHeight || window.innerHeight) - window.innerHeight, 1);
-      const progress = Math.max(0, Math.min(1, window.scrollY / maxScroll));
+      const stageStart = page?.querySelector('.earth-intro')?.offsetHeight || window.innerHeight;
+      const maxScroll = Math.max((page?.scrollHeight || window.innerHeight) - stageStart - window.innerHeight, 1);
+      const progress = clamp01((window.scrollY - stageStart) / maxScroll);
+      setStageActive(window.scrollY >= stageStart - 1);
       const now = performance.now();
       const elapsed = Math.max((now - previousTime) / 1000, 0.001);
       motion.scrollVelocity = reducedMotionQuery.matches ? 0 : (progress - previousProgress) / elapsed;
@@ -360,7 +363,8 @@ const HomePage = ({ onNavigate, onOpenInquiry, onOpenCardPage, onCloseCardPage, 
       const reduceMotion = reducedMotionQuery.matches;
       const compact = window.innerWidth <= 760;
       const page = homeRef.current;
-      const maxScroll = Math.max((page?.scrollHeight || window.innerHeight) - window.innerHeight, 1);
+      const stageStart = page?.querySelector('.earth-intro')?.offsetHeight || window.innerHeight;
+      const maxScroll = Math.max((page?.scrollHeight || window.innerHeight) - stageStart - window.innerHeight, 1);
       cardProgress += (targetProgress - cardProgress) * (reduceMotion ? 1 : Math.min(1, delta * 11));
       const nowSeconds = time / 1000;
 
@@ -436,7 +440,6 @@ const HomePage = ({ onNavigate, onOpenInquiry, onOpenCardPage, onCloseCardPage, 
       window.cancelAnimationFrame(frameId);
       window.clearTimeout(closeTimerRef.current);
       window.clearTimeout(routeTimerRef.current);
-      window.clearTimeout(revealTimerRef.current);
       expandedCardIdRef.current = null;
       window.removeEventListener('scroll', updateScroll);
       window.removeEventListener('resize', updateViewport);
@@ -609,24 +612,21 @@ const HomePage = ({ onNavigate, onOpenInquiry, onOpenCardPage, onCloseCardPage, 
       <img
         src={stagePoster}
         alt="Abstract sounding-rocket study; current project and rover payload details are in preparation."
-        fetchpriority="high"
-        style={{ position: 'fixed', inset: 0, zIndex: 0, width: '100vw', height: '100vh', objectFit: 'cover', pointerEvents: 'none' }}
+        loading="lazy"
+        style={{ position: 'fixed', inset: 0, zIndex: 0, width: '100vw', height: '100vh', objectFit: 'cover', pointerEvents: 'none', opacity: stageActive ? 1 : 0, transition: 'opacity 700ms ease' }}
       />
-      {stageEligible && (
-        <StageErrorBoundary fallback={null} onError={onStageReady}>
+      {stageEligible && stageCanvasMounted && (
+        <StageErrorBoundary fallback={null}>
           <Suspense fallback={null}>
-          <CurrentProjectCanvas motionRef={motionRef} active={documentVisible && !embeddedPagePath} onReady={onStageReady} />
+          <CurrentProjectCanvas motionRef={motionRef} active={stageActive && documentVisible && !embeddedPagePath} />
           </Suspense>
         </StageErrorBoundary>
       )}
-      {introReady && (
-        <Suspense fallback={null}>
-          <HydraCardSwirls active={!expandedCardId && !embeddedPagePath} compact={isCompact} cardRefs={floatingCardRefs} motionRef={motionRef} />
-        </Suspense>
-      )}
       <div
         aria-label="Team overview cards"
-        style={{ position: 'fixed', zIndex: expandedCardId ? 130 : 12, inset: 0, width: '100vw', height: '100vh', perspective: '1200px', transformStyle: 'preserve-3d', pointerEvents: expandedCardId ? 'auto' : 'none' }}
+        aria-hidden={!stageActive}
+        inert={!stageActive ? '' : undefined}
+        style={{ position: 'fixed', zIndex: expandedCardId ? 130 : 12, inset: 0, width: '100vw', height: '100vh', perspective: '1200px', transformStyle: 'preserve-3d', pointerEvents: expandedCardId ? 'auto' : 'none', opacity: stageActive ? 1 : 0, visibility: stageActive ? 'visible' : 'hidden', transition: 'opacity 500ms ease' }}
       >
         {floatingCards.map((card, index) => {
           const expanded = expandedCardId === card.id;
@@ -648,26 +648,12 @@ const HomePage = ({ onNavigate, onOpenInquiry, onOpenCardPage, onCloseCardPage, 
               }}
               onPointerEnter={(event) => {
                 if (expanded || event.pointerType === 'touch') return;
-                window.clearTimeout(revealTimerRef.current);
-                setActiveRevealCardId(card.id);
-                setRevealedCardIds((current) => current.has(card.id) ? current : new Set(current).add(card.id));
                 if (motionRef.current.reducedMotion) return;
                 floatingCardMotionRefs.current[index].hovered = true;
               }}
               onPointerMove={(event) => {
-                if (event.nativeEvent?.__cardLiquidRevealForwarded || event.target.closest?.('.floating-card-liquid')) return;
                 const item = floatingCardMotionRefs.current[index];
                 if (expanded || event.pointerType === 'touch') return;
-                const revealSurface = event.currentTarget.querySelector('.floating-card-liquid');
-                const forwardedEvent = new PointerEvent('pointermove', {
-                  clientX: event.clientX,
-                  clientY: event.clientY,
-                  pointerType: event.pointerType,
-                  buttons: event.buttons,
-                  bubbles: true
-                });
-                forwardedEvent.__cardLiquidRevealForwarded = true;
-                revealSurface?.dispatchEvent(forwardedEvent);
                 if (motionRef.current.reducedMotion) return;
                 const rect = event.currentTarget.getBoundingClientRect();
                 const x = clamp01((event.clientX - rect.left) / Math.max(rect.width, 1)) * 2 - 1;
@@ -678,22 +664,8 @@ const HomePage = ({ onNavigate, onOpenInquiry, onOpenCardPage, onCloseCardPage, 
                 event.currentTarget.style.setProperty('--glare-y', `${((y + 1) * 50).toFixed(1)}%`);
                 event.currentTarget.style.setProperty('--glare-opacity', '.9');
               }}
-              onPointerLeave={(event) => {
-                if (event.nativeEvent?.__cardLiquidRevealForwarded || event.target.closest?.('.floating-card-liquid')) return;
+              onPointerLeave={() => {
                 const item = floatingCardMotionRefs.current[index];
-                const revealSurface = event.currentTarget.querySelector('.floating-card-liquid');
-                const forwardedEvent = new PointerEvent('pointerleave', {
-                  clientX: event.clientX,
-                  clientY: event.clientY,
-                  pointerType: event.pointerType,
-                  bubbles: true
-                });
-                forwardedEvent.__cardLiquidRevealForwarded = true;
-                revealSurface?.dispatchEvent(forwardedEvent);
-                window.clearTimeout(revealTimerRef.current);
-                revealTimerRef.current = window.setTimeout(() => {
-                  setActiveRevealCardId((current) => current === card.id ? null : current);
-                }, 2100);
                 item.targetX = 0;
                 item.targetY = 0;
                 item.hovered = false;
@@ -745,26 +717,6 @@ const HomePage = ({ onNavigate, onOpenInquiry, onOpenCardPage, onCloseCardPage, 
               {galleryItems.length > 0 && (
                 <div className="floating-card-image" aria-hidden="true">
                   <img src={galleryItems[index % galleryItems.length].src} alt="" loading="lazy" decoding="async" />
-                </div>
-              )}
-              {revealedCardIds.has(card.id) && !expanded && galleryItems.length > 1 && (
-                <div
-                  className={`floating-card-reveal${activeRevealCardId === card.id ? ' is-active' : ''}`}
-                  style={{
-                    opacity: activeRevealCardId === card.id ? 1 : 0,
-                    visibility: activeRevealCardId === card.id ? 'visible' : 'hidden',
-                    filter: activeRevealCardId === card.id ? 'blur(0)' : 'blur(8px)',
-                    transform: activeRevealCardId === card.id ? 'scale(1)' : 'scale(.985)',
-                    transition: activeRevealCardId === card.id
-                      ? 'opacity 1100ms ease, filter 1100ms ease, transform 1100ms cubic-bezier(.16,1,.3,1), visibility 0s linear'
-                      : 'opacity 1100ms ease, filter 1100ms ease, transform 1100ms cubic-bezier(.16,1,.3,1), visibility 0s linear 1100ms'
-                  }}
-                  aria-hidden="true"
-                >
-                  <LiquidReveal
-                    className="floating-card-liquid"
-                    image={galleryItems[index % galleryItems.length].src}
-                  />
                 </div>
               )}
               {expanded && (
@@ -825,6 +777,7 @@ const HomePage = ({ onNavigate, onOpenInquiry, onOpenCardPage, onCloseCardPage, 
           </button>
         </div>
       </header>
+      <EarthIntro active={!stageActive && !stageCanvasMounted} onNavigate={onNavigate} />
       <section id="projects" className="home-stage" aria-label="Project visual study" style={{ height: '500vh', minHeight: '500vh', background: 'transparent' }} />
     </div>
   );
