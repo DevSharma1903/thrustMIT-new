@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { ArrowDown, ArrowUpRight } from 'lucide-react';
 import { currentProject, archivedProjects } from '../data/projects.js';
-import { currentProjectStage, getStaticPoster, homeGalleryItems, aboutTeamImage } from '../data/media.js';
+import { getStaticPoster, homeGalleryItems, aboutTeamImage, homeEarthVisual } from '../data/media.js';
 import { subsystems } from '../data/subsystems.js';
 import { teamMembers, teamSections } from '../data/team.js';
 import { sponsors } from '../data/sponsors.js';
@@ -9,7 +9,7 @@ import { homeContent } from '../data/site.js';
 import Reveal from './Reveal.jsx';
 import TelemetryDivider from './TelemetryDivider.jsx';
 import Contact from './Contact.jsx';
-import CurrentProjectVisual from './CurrentProjectVisual.jsx';
+import HeroPlanet from './HeroPlanet.jsx';
 
 const SectionLabel = ({ children }) => <span className="section-index">{children}</span>;
 
@@ -25,13 +25,13 @@ const SectionIntro = ({ index, title, description, className = '' }) => (
 
 const HomePage = ({ onNavigate }) => {
   const [activeProject, setActiveProject] = useState(archivedProjects[0]);
-  const currentPoster = getStaticPoster(currentProject.posterId);
   const archivePoster = getStaticPoster(activeProject?.posterId);
   const teamPreview = teamMembers.slice(0, 4);
 
   return (
     <div className="home-page">
       <section className="hero-section section-frame" aria-labelledby="home-title">
+        <HeroPlanet media={homeEarthVisual} />
         <div className="hero-copy">
           <Reveal variant="line"><SectionLabel>{homeContent.hero.index}</SectionLabel></Reveal>
           <Reveal variant="line" delay={0.08}>
@@ -50,12 +50,6 @@ const HomePage = ({ onNavigate }) => {
           </Reveal>
           <div className="hero-footnote"><span>{homeContent.hero.location}</span><span>{homeContent.hero.domain}</span></div>
         </div>
-        <Reveal className="hero-visual" delay={0.08}>
-          <img src={currentPoster.src} alt={currentPoster.alt} fetchPriority="high" />
-          <span className="visual-corner visual-corner-tl">+</span>
-          <span className="visual-corner visual-corner-br">+</span>
-            <div className="visual-caption"><span>{homeContent.hero.figureLabel}</span><span>{homeContent.hero.visualCaption}</span></div>
-        </Reveal>
         <a className="hero-scroll" href="#mission" aria-label={homeContent.hero.scrollLabel}><ArrowDown size={15} />{homeContent.hero.scrollLabel}</a>
       </section>
 
@@ -80,12 +74,6 @@ const HomePage = ({ onNavigate }) => {
             <p>{homeContent.currentProject.detailsNote}</p>
             <a className="text-link" href="#contact" onClick={(event) => { event.preventDefault(); onNavigate('/#contact'); }}>{homeContent.currentProject.askAction} <ArrowUpRight size={15} aria-hidden="true" /></a>
           </div>
-          <CurrentProjectVisual
-            poster={{ ...currentPoster, src: currentProjectStage.posterUrl || currentPoster.src, alt: currentProjectStage.posterAlt || currentPoster.alt }}
-            label={`${homeContent.currentProject.payloadLabel} / ${currentProject.payload.displayName.toUpperCase()}`}
-            status={currentProject.payload.displayStatus}
-            coordinate={homeContent.currentProject.posterCoordinate}
-          />
         </div>
       </section>
 

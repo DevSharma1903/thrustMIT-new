@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1440 900" preserveAspectRatio="xMidYMid slice">
+  <defs>
+    <radialGradient id="glow"><stop stop-color="#c9deff" stop-opacity=".32"/><stop offset=".22" stop-color="#8db8ff" stop-opacity=".12"/><stop offset="1" stop-color="#8db8ff" stop-opacity="0"/></radialGradient>
+  </defs>
+  <circle cx="122" cy="154" r="44" fill="url(#glow)"/><circle cx="1074" cy="182" r="56" fill="url(#glow)"/><circle cx="1324" cy="618" r="38" fill="url(#glow)"/>
+  <g fill="#dbe8ff">
+    <circle cx="48" cy="93" r=".8" opacity=".45"/><circle cx="91" cy="359" r=".6" opacity=".34"/><circle cx="122" cy="154" r="1.7" opacity=".82"/><circle cx="169" cy="62" r=".7" opacity=".52"/><circle cx="213" cy="449" r=".7" opacity=".46"/>
+    <circle cx="251" cy="217" r="1" opacity=".42"/><circle cx="297" cy="764" r=".7" opacity=".39"/><circle cx="326" cy="103" r=".6" opacity=".5"/><circle cx="357" cy="543" r="1.1" opacity=".54"/><circle cx="402" cy="284" r=".6" opacity=".38"/>
+    <circle cx="438" cy="688" r=".8" opacity=".52"/><circle cx="479" cy="138" r="1.2" opacity=".64"/><circle cx="511" cy="405" r=".6" opacity=".45"/><circle cx="543" cy="823" r=".7" opacity=".35"/><circle cx="582" cy="91" r=".7" opacity=".55"/>
+    <circle cx="613" cy="607" r="1" opacity=".51"/><circle cx="659" cy="259" r=".6" opacity=".35"/><circle cx="701" cy="748" r=".8" opacity=".42"/><circle cx="744" cy="54" r=".6" opacity=".41"/><circle cx="772" cy="395" r=".7" opacity=".34"/>
+    <circle cx="814" cy="194" r="1" opacity=".49"/><circle cx="848" cy="660" r=".7" opacity=".42"/><circle cx="883" cy="317" r=".6" opacity=".41"/><circle cx="915" cy="811" r=".8" opacity=".44"/><circle cx="956" cy="94" r=".7" opacity=".52"/>
+    <circle cx="1002" cy="477" r=".6" opacity=".38"/><circle cx="1037" cy="734" r=".7" opacity=".42"/><circle cx="1074" cy="182" r="1.9" opacity=".79"/><circle cx="1118" cy="535" r=".7" opacity=".44"/><circle cx="1151" cy="48" r=".6" opacity=".54"/>
+    <circle cx="1194" cy="294" r=".8" opacity=".48"/><circle cx="1223" cy="811" r=".7" opacity=".43"/><circle cx="1261" cy="418" r=".6" opacity=".53"/><circle cx="1299" cy="117" r=".8" opacity=".45"/><circle cx="1324" cy="618" r="1.5" opacity=".72"/>
+    <circle cx="1376" cy="270" r=".7" opacity=".39"/><circle cx="1394" cy="768" r=".8" opacity=".5"/><circle cx="65" cy="704" r=".6" opacity=".4"/><circle cx="237" cy="573" r=".5" opacity=".31"/><circle cx="388" cy="852" r=".6" opacity=".39"/>
+    <circle cx="551" cy="352" r=".5" opacity=".32"/><circle cx="681" cy="526" r=".5" opacity=".33"/><circle cx="835" cy="881" r=".6" opacity=".37"/><circle cx="1092" cy="863" r=".5" opacity=".35"/><circle cx="1347" cy="493" r=".5" opacity=".31"/>
+  </g>
+</svg>

@@ -50,8 +50,6 @@ export const homeContent = {
     description: 'A student rocketry team at Manipal Institute of Technology.',
     location: 'MANIPAL / INDIA',
     domain: 'ROCKETRY / STUDENT ENGINEERING',
-    visualCaption: 'STATUS PLATE / STATIC PREVIEW',
-    figureLabel: 'FIG. 01',
     scrollLabel: 'SCROLL TO EXPLORE',
     primaryAction: { label: 'Explore the work', href: '/#projects' },
     secondaryAction: { label: 'Meet the team', href: '/team' }
@@ -70,9 +68,7 @@ export const homeContent = {
     description: 'The current-season project will be introduced here when its approved details are ready.',
     statusLabel: 'STATUS: IN PREPARATION',
     detailsNote: 'The current season has a dedicated project slot. Approved name, mission, and technical information will appear here after review.',
-    askAction: 'Ask about the current project',
-    payloadLabel: 'PAYLOAD',
-    posterCoordinate: '01—02 / ROVER'
+    askAction: 'Ask about the current project'
   },
   disciplines: {
     index: '03 / ENGINEERING',

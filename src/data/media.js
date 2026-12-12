@@ -1,5 +1,15 @@
 import { archivedProjects, currentProject } from './projects.js';
 
+export const homeEarthVisual = {
+  posterSrc: '/posters/hero-earth-poster.webp',
+  dayWestSrc: '/posters/earth-day-west.webp',
+  dayEastSrc: '/posters/earth-day-east.webp',
+  nightMapSrc: '/posters/earth-night-lights.webp',
+  cloudMapSrc: '/posters/earth-clouds.webp',
+  alt: 'Earth at the day and night boundary, with a blue atmospheric rim and city lights on the dark side',
+  source: 'Visual direction from the supplied reference; NASA Blue Marble surface, clouds, and Earth at Night imagery'
+};
+
 // Existing hero video slides.
 export const heroSlides = [
   {
