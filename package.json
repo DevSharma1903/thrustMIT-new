@@ -13,6 +13,8 @@
     "preview": "vite preview"
   },
   "dependencies": {
+    "@hydra-lite/core": "file:.hydra-lite-packs/hydra-lite-core-0.1.0.tgz",
+    "@hydra-lite/passes": "file:.hydra-lite-packs/hydra-lite-passes-0.1.0.tgz",
     "@react-three/fiber": "^8.18.0",
     "@supabase/supabase-js": "^2.80.0",
     "framer-motion": "^12.36.0",

@@ -6,6 +6,7 @@ import StageErrorBoundary from './StageErrorBoundary.jsx';
 import LiquidReveal from './LiquidReveal.jsx';
 
 const CurrentProjectCanvas = lazy(() => import('./CurrentProjectCanvas.jsx'));
+const HydraCardSwirls = lazy(() => import('./HydraCardSwirls.jsx'));
 const stagePoster = '/posters/current-project-study.webp';
 
 const supportsAnimatedStage = () => {
@@ -51,14 +52,39 @@ const CARD_ROUTE_DELAY_MS = 640;
 const CARD_EXPANSION_EASING = 'cubic-bezier(.65,0,.35,1)';
 
 const floatingCards = [
-  { id: 'projects', href: projectsIndexPath, eyebrow: 'PROJECTS', title: 'Projects & archive', summary: 'The current-season project and rover status, alongside past vehicle records.' },
-  { id: 'team', href: '/team', eyebrow: 'PEOPLE', title: 'The team', summary: routeContent.team.description },
-  { id: 'alumni', href: '/alumni', eyebrow: 'ALUMNI', title: routeContent.alumni.title, summary: routeContent.alumni.description },
-  { id: 'blog', href: '/blog', eyebrow: 'JOURNAL', title: 'Notes from the team', summary: routeContent.blog.description },
-  { id: 'gallery', href: '/gallery', eyebrow: 'IMAGE ARCHIVE', title: 'From the field', summary: routeContent.gallery.description },
-  { id: 'join', href: '/join', eyebrow: 'RECRUITMENT', title: 'Join the team', summary: routeContent.join.description },
-  { id: 'wiki', href: '/rocket-wiki', eyebrow: 'KNOWLEDGE BASE', title: 'Rocket Wiki', summary: routeContent.wiki.description }
+  { id: 'projects', href: projectsIndexPath, title: 'Projects & archive' },
+  { id: 'team', href: '/team', title: 'The team' },
+  { id: 'alumni', href: '/alumni', title: routeContent.alumni.title },
+  { id: 'blog', href: '/blog', title: 'Notes from the team' },
+  { id: 'gallery', href: '/gallery', title: 'From the field' },
+  { id: 'join', href: '/join', title: 'Join the team' },
+  { id: 'wiki', href: '/rocket-wiki', title: 'Rocket Wiki' }
 ];
+const CARD_TINTS = [
+  '157, 104, 77',
+  '83, 126, 128',
+  '125, 111, 145',
+  '132, 139, 96',
+  '145, 101, 112',
+  '100, 123, 157',
+  '151, 132, 91'
+];
+
+const CARD_SYMBOLS = {
+  projects: <><path d="M4 7.5h6l2 2h8v9H4z" /><path d="M4 7.5V5h6l2 2h4" /><path d="m14.5 12 .8 1.8 1.9.2-1.4 1.2.4 1.8-1.7-1-1.6 1 .4-1.8-1.4-1.2 1.9-.2z" /></>,
+  team: <><circle cx="9" cy="8" r="3" /><circle cx="17" cy="9" r="2.4" /><path d="M3.5 19c.4-3 2.4-4.5 5.5-4.5s5.1 1.5 5.5 4.5" /><path d="M15 14.8c2.8-.1 4.7 1.3 5.1 4.2" /></>,
+  alumni: <><path d="m3 9 9-5 9 5-9 5z" /><path d="M7 11.2v4.3c2.8 2.1 7.2 2.1 10 0v-4.3" /><path d="M21 9v5" /></>,
+  blog: <><path d="M6 3.5h8l4 4V20H6z" /><path d="M14 3.5V8h4" /><path d="M9 12h6M9 15.5h6" /></>,
+  gallery: <><rect x="3.5" y="4.5" width="17" height="15" rx="1.5" /><circle cx="9" cy="9" r="1.5" /><path d="m5 17 5-4 3 2 3-4 3 6" /></>,
+  join: <><circle cx="9" cy="8" r="3" /><path d="M3.5 19c.4-3 2.4-4.5 5.5-4.5 2.2 0 3.9.8 4.8 2.3" /><path d="M18 12v7M14.5 15.5h7" /></>,
+  wiki: <><path d="M3.5 5.5c3.2-1.4 6.1-.8 8.5 1.2v13c-2.4-2-5.3-2.6-8.5-1.2z" /><path d="M20.5 5.5c-3.2-1.4-6.1-.8-8.5 1.2v13c2.4-2 5.3-2.6 8.5-1.2z" /><path d="M7 9h2.5M15 9h2" /></>
+};
+
+const CardSymbol = ({ kind }) => (
+  <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.35" strokeLinecap="round" strokeLinejoin="round">
+    {CARD_SYMBOLS[kind]}
+  </svg>
+);
 
 const HomePage = ({ onNavigate, onOpenInquiry, onOpenCardPage, onCloseCardPage, embeddedPage, embeddedPagePath, introReady }) => {
   const homeRef = useRef(null);
@@ -77,6 +103,7 @@ const HomePage = ({ onNavigate, onOpenInquiry, onOpenCardPage, onCloseCardPage, 
   const [stageEligible, setStageEligible] = useState(() => supportsAnimatedStage());
   const [expandedCardId, setExpandedCardId] = useState(null);
   const [activeRevealCardId, setActiveRevealCardId] = useState(null);
+  const [revealedCardIds, setRevealedCardIds] = useState(() => new Set());
   const [sharedTitle, setSharedTitle] = useState(null);
   const [expansionPhase, setExpansionPhase] = useState('closed');
   const [expansionRect, setExpansionRect] = useState(null);
@@ -365,7 +392,7 @@ const HomePage = ({ onNavigate, onOpenInquiry, onOpenCardPage, onCloseCardPage, 
         const distance = Math.abs(cardProgress - CARD_CENTERS[index]);
         const focus = 1 - smoothStep(clamp01(distance / CARD_FOCUS_RADIUS));
         const opacity = 1;
-        const scrollGlide = (CARD_CENTERS[index] - cardProgress) * maxScroll * (compact ? 0.4 : 0.34);
+        const scrollGlide = (CARD_CENTERS[index] - cardProgress) * maxScroll * (compact ? 0.48 : 0.34);
         const levitation = reduceMotion ? 0 : Math.sin(nowSeconds * 0.86 + index * 1.73) * 6;
         const idleRoll = reduceMotion ? 0 : Math.sin(nowSeconds * 0.62 + index * 1.41) * 0.5;
         const depth = -90 * (1 - focus) + (pointer.hovered && !reduceMotion ? 24 : 0);
@@ -375,7 +402,7 @@ const HomePage = ({ onNavigate, onOpenInquiry, onOpenCardPage, onCloseCardPage, 
         const baseTop = compact ? Number.parseFloat(window.getComputedStyle(card).top) || 0 : window.innerHeight / 2 - cardHeight / 2;
         const cardTop = baseTop + y;
         const intersectsViewport = cardTop < window.innerHeight && cardTop + cardHeight > 0;
-        const laneTilt = index % 2 === 0 ? 12 : -12;
+        const laneTilt = compact ? (index % 2 === 0 ? 1.5 : -1.5) : (index % 2 === 0 ? 6.5 : -6.5);
 
         card.style.opacity = String(opacity);
         card.style.visibility = 'visible';
@@ -466,8 +493,8 @@ const HomePage = ({ onNavigate, onOpenInquiry, onOpenCardPage, onCloseCardPage, 
           transform-style: preserve-3d;
           transform-origin: center center;
           backface-visibility: hidden;
-          border-top-color: rgba(255,255,255,.32) !important;
-          border-left-color: rgba(255,255,255,.22) !important;
+          border-top-color: rgba(var(--card-rgb),.72) !important;
+          border-left-color: rgba(var(--card-rgb),.5) !important;
           transition: box-shadow 260ms ease, border-color 260ms ease, background 260ms ease;
         }
         .floating-card::before,
@@ -475,34 +502,74 @@ const HomePage = ({ onNavigate, onOpenInquiry, onOpenCardPage, onCloseCardPage, 
           content: '';
           position: absolute;
           inset: 0;
-          z-index: 0;
+          z-index: 2;
           border-radius: inherit;
           pointer-events: none;
         }
         .floating-card::before {
-          background: radial-gradient(420px circle at var(--glare-x, 50%) var(--glare-y, 50%), rgba(210,225,255,.2), rgba(255,255,255,.06) 28%, transparent 64%);
+          background: radial-gradient(420px circle at var(--glare-x, 50%) var(--glare-y, 50%), rgba(var(--card-rgb),.28), rgba(255,255,255,.055) 28%, transparent 64%);
           opacity: var(--glare-opacity, .56);
           mix-blend-mode: screen;
         }
+        .floating-card-cuboid-core {
+          position: absolute !important;
+          inset: 0 !important;
+          z-index: 0 !important;
+          border: 1px solid rgba(var(--card-rgb),.38);
+          border-radius: inherit;
+          background: linear-gradient(145deg, rgba(var(--card-rgb),.58), rgba(9,12,17,.98) 72%);
+          box-shadow: 0 12px 20px rgba(0,0,0,.5), inset 0 1px 0 rgba(255,255,255,.18);
+          transform: translate3d(7px, 10px, -20px);
+          pointer-events: none;
+        }
+        .floating-card-image {
+          position: absolute !important;
+          inset: 0 !important;
+          z-index: 1 !important;
+          overflow: hidden;
+          border-radius: inherit;
+          pointer-events: none;
+        }
+        .floating-card-image::after {
+          position: absolute;
+          inset: 0;
+          content: '';
+          background: linear-gradient(130deg, rgba(var(--card-rgb),.14), rgba(5,7,10,.42));
+        }
+        .floating-card-image img {
+          display: block;
+          width: 100%;
+          height: 100%;
+          object-fit: cover;
+          opacity: .23;
+          filter: saturate(.58) brightness(.54) contrast(1.08);
+          transform: scale(1.04);
+          transition: opacity 420ms ease, transform 700ms cubic-bezier(.16,1,.3,1);
+        }
+        .floating-card:hover .floating-card-image img { opacity: .29; transform: scale(1); }
+        .floating-card.is-expanded .floating-card-image,
+        .floating-card.is-expanded .floating-card-cuboid-core { opacity: 0; visibility: hidden; }
         .floating-card::after {
           inset: 1px;
-          border-top: 1px solid rgba(255,255,255,.29);
-          border-left: 1px solid rgba(255,255,255,.18);
-          border-bottom: 1px solid rgba(0,0,0,.72);
-          box-shadow: inset 0 1px 0 rgba(255,255,255,.14), inset 0 -1px 0 rgba(0,0,0,.3);
+          border-top: 1px solid rgba(255,255,255,.27);
+          border-left: 1px solid rgba(255,255,255,.19);
+          border-bottom: 1px solid rgba(var(--card-rgb),.46);
+          box-shadow: inset 0 1px 0 rgba(255,255,255,.14), inset 0 -1px 0 rgba(0,0,0,.42);
         }
         .floating-card > * { position: relative; z-index: 1; }
-        .floating-card-reveal { position: absolute; z-index: 2; inset: 0; overflow: hidden; border-radius: inherit; pointer-events: none; }
+        .floating-card-reveal { position: absolute; z-index: 3; inset: 0; overflow: hidden; border-radius: inherit; pointer-events: none; opacity: 0; visibility: hidden; filter: blur(8px); transform: scale(.985); transition: opacity 1100ms ease, filter 1100ms ease, transform 1100ms cubic-bezier(.16,1,.3,1), visibility 0s linear 1100ms; }
+        .floating-card-reveal.is-active { opacity: 1; visibility: visible; filter: blur(0); transform: scale(1); transition-delay: 0s; }
         .floating-card .liquid-reveal.floating-card-liquid {
           position: absolute !important; inset: 0 !important; width: 100% !important; height: 100% !important;
           min-height: 0 !important; margin: 0 !important; border-radius: inherit !important;
           background: transparent !important; opacity: .58;
         }
         .floating-card-liquid .liquid-reveal-canvas { opacity: .72; }
-        .floating-card .floating-card-trigger { position: relative; z-index: 3; }
+        .floating-card .floating-card-trigger { position: relative; z-index: 4; }
+        .floating-card:not(.is-expanded) .floating-card-trigger > span:last-child { display: none !important; }
         .floating-card:hover {
-          border-color: rgba(210,225,255,.34) !important;
-          box-shadow: 0 0 28px rgba(158,197,255,.09), 0 4px 0 rgba(74,82,98,.94), 0 8px 0 rgba(25,29,38,.99), 0 13px 0 rgba(11,13,18,.99), 0 19px 0 rgba(3,5,9,.99), 0 26px 50px rgba(0,0,0,.52), 0 50px 100px rgba(0,0,0,.44), inset 0 1px 0 rgba(255,255,255,.12);
+          border-color: rgba(var(--card-rgb),.7) !important;
+          box-shadow: 0 0 34px rgba(var(--card-rgb),.2), 0 6px 0 rgba(var(--card-rgb),.8), 0 13px 0 rgba(45,53,59,.94), 0 23px 0 rgba(20,25,30,.98), 0 34px 0 rgba(3,6,9,.99), 0 42px 62px rgba(0,0,0,.5), 0 58px 100px rgba(0,0,0,.4), inset 0 1px 0 rgba(255,255,255,.16);
         }
         .floating-card.is-expanded {
           perspective: none;
@@ -548,6 +615,11 @@ const HomePage = ({ onNavigate, onOpenInquiry, onOpenCardPage, onCloseCardPage, 
           </Suspense>
         </StageErrorBoundary>
       )}
+      {introReady && (
+        <Suspense fallback={null}>
+          <HydraCardSwirls active={!expandedCardId && !embeddedPagePath} compact={isCompact} cardRefs={floatingCardRefs} motionRef={motionRef} />
+        </Suspense>
+      )}
       <div
         aria-label="Team overview cards"
         style={{ position: 'fixed', zIndex: expandedCardId ? 130 : 12, inset: 0, width: '100vw', height: '100vh', perspective: '1200px', transformStyle: 'preserve-3d', pointerEvents: expandedCardId ? 'auto' : 'none' }}
@@ -557,6 +629,7 @@ const HomePage = ({ onNavigate, onOpenInquiry, onOpenCardPage, onCloseCardPage, 
           const phase = expanded ? expansionPhase : 'closed';
           const frame = expansionRect || { top: 0, left: 0, width: 0, height: 0 };
           const onLeft = index % 2 === 0;
+          const cardTint = CARD_TINTS[index];
           return (
             <article
               key={card.id}
@@ -573,6 +646,7 @@ const HomePage = ({ onNavigate, onOpenInquiry, onOpenCardPage, onCloseCardPage, 
                 if (expanded || event.pointerType === 'touch') return;
                 window.clearTimeout(revealTimerRef.current);
                 setActiveRevealCardId(card.id);
+                setRevealedCardIds((current) => current.has(card.id) ? current : new Set(current).add(card.id));
                 if (motionRef.current.reducedMotion) return;
                 floatingCardMotionRefs.current[index].hovered = true;
               }}
@@ -594,8 +668,8 @@ const HomePage = ({ onNavigate, onOpenInquiry, onOpenCardPage, onCloseCardPage, 
                 const rect = event.currentTarget.getBoundingClientRect();
                 const x = clamp01((event.clientX - rect.left) / Math.max(rect.width, 1)) * 2 - 1;
                 const y = clamp01((event.clientY - rect.top) / Math.max(rect.height, 1)) * 2 - 1;
-                item.targetX = -y * 5.5;
-                item.targetY = x * 7;
+                item.targetX = -y * 3.2;
+                item.targetY = x * 4.4;
                 event.currentTarget.style.setProperty('--glare-x', `${((x + 1) * 50).toFixed(1)}%`);
                 event.currentTarget.style.setProperty('--glare-y', `${((y + 1) * 50).toFixed(1)}%`);
                 event.currentTarget.style.setProperty('--glare-opacity', '.9');
@@ -625,44 +699,64 @@ const HomePage = ({ onNavigate, onOpenInquiry, onOpenCardPage, onCloseCardPage, 
               }}
               style={{
                 position: expanded ? 'fixed' : 'absolute',
-                top: expanded ? phase === 'open' ? 0 : `${frame.top}px` : isCompact ? '8rem' : '50%',
+                top: expanded ? phase === 'open' ? 0 : `${frame.top}px` : isCompact ? 'calc(100vh - 14rem)' : '50%',
                 left: expanded ? phase === 'open' ? 0 : `${frame.left}px` : isCompact ? '50%' : onLeft ? 'clamp(1rem, 4.4vw, 5rem)' : 'auto',
                 right: expanded ? 'auto' : isCompact ? 'auto' : onLeft ? 'auto' : 'clamp(1rem, 4.4vw, 5rem)',
                 bottom: 'auto',
-                width: expanded ? phase === 'open' ? '100vw' : `${frame.width}px` : isCompact ? 'calc(100vw - 2rem)' : 'min(36rem, calc(50vw - 7rem))',
+                width: expanded ? phase === 'open' ? '100vw' : `${frame.width}px` : isCompact ? 'calc(100vw - 4rem)' : 'min(28rem, calc(50vw - 8rem))',
                 height: expanded ? phase === 'open' ? '100dvh' : `${frame.height}px` : 'auto',
-                minHeight: expanded ? undefined : isCompact ? '12rem' : '14rem',
-                maxWidth: expanded ? 'none' : '36rem',
-                maxHeight: expanded ? 'none' : isCompact ? 'calc(100vh - 9.5rem)' : 'min(56vh, 32rem)',
-                overflowY: expanded ? phase === 'open' ? 'auto' : 'hidden' : 'auto',
+                minHeight: expanded ? undefined : isCompact ? '13rem' : '17rem',
+                maxWidth: expanded ? 'none' : '28rem',
+                maxHeight: expanded ? 'none' : isCompact ? 'calc(100vh - 9.5rem)' : 'min(48vh, 26rem)',
+                overflowX: expanded ? 'hidden' : 'visible',
+                overflowY: expanded ? phase === 'open' ? 'auto' : 'hidden' : 'visible',
                 boxSizing: 'border-box',
                 padding: '0',
                 display: expanded ? 'flex' : 'block',
                 flexDirection: 'column',
                 justifyContent: expanded ? 'flex-start' : 'center',
-                border: '1px solid rgba(255,255,255,0.26)',
+                '--card-rgb': cardTint,
+                border: '1px solid rgba(255,255,255,0.18)',
                 borderRadius: expanded ? phase === 'open' ? '0' : '1.05rem' : '1.05rem',
-                background: 'linear-gradient(145deg, rgba(22, 25, 34, 0.985), rgba(8, 10, 14, 0.995))',
+                background: 'linear-gradient(135deg, rgba(var(--card-rgb), 0.34), rgba(12, 15, 20, 0.4) 58%, rgba(var(--card-rgb), 0.2))',
                 backdropFilter: 'blur(14px)',
                 WebkitBackdropFilter: 'blur(14px)',
-                boxShadow: '0 0 34px rgba(158,197,255,.1), 0 3px 0 rgba(92,101,118,.94), 0 7px 0 rgba(41,47,60,.99), 0 12px 0 rgba(17,20,27,.99), 0 17px 0 rgba(3,5,9,.99), 0 24px 48px rgba(0,0,0,.4), 0 50px 100px rgba(0,0,0,.34), inset 0 1px 0 rgba(255,255,255,.19), inset 0 -1px 0 rgba(0,0,0,.38)',
+                boxShadow: '0 0 32px rgba(var(--card-rgb),.14), 0 6px 0 rgba(var(--card-rgb),.78), 0 13px 0 rgba(43,51,57,.94), 0 23px 0 rgba(20,25,30,.98), 0 34px 0 rgba(3,6,9,.99), 0 42px 62px rgba(0,0,0,.48), 0 58px 100px rgba(0,0,0,.38), inset 0 1px 0 rgba(255,255,255,.16), inset 0 -1px 0 rgba(var(--card-rgb),.2)',
                 color: 'var(--ink-primary)',
                 opacity: expanded ? 1 : undefined,
                 visibility: expanded ? 'visible' : undefined,
                 pointerEvents: expanded ? 'auto' : undefined,
                 zIndex: expanded ? 130 : undefined,
-                transform: expanded ? phase === 'open' ? 'none' : `rotateX(${floatingCardMotionRefs.current[index].tiltX}deg) rotateY(${(onLeft ? 12 : -12) + floatingCardMotionRefs.current[index].tiltY}deg)` : undefined,
+                transform: expanded ? phase === 'open' ? 'none' : `rotateX(${floatingCardMotionRefs.current[index].tiltX}deg) rotateY(${(onLeft ? 6.5 : -6.5) + floatingCardMotionRefs.current[index].tiltY}deg)` : undefined,
                 transformStyle: expanded && phase === 'open' ? 'flat' : 'preserve-3d',
                 transformOrigin: expanded && phase === 'open' ? 'top left' : 'center center',
                 transition: expanded ? phase === 'opening' ? 'none' : `top ${CARD_EXPANSION_MS}ms ${CARD_EXPANSION_EASING}, left ${CARD_EXPANSION_MS}ms ${CARD_EXPANSION_EASING}, width ${CARD_EXPANSION_MS}ms ${CARD_EXPANSION_EASING}, height ${CARD_EXPANSION_MS}ms ${CARD_EXPANSION_EASING}, border-radius ${CARD_EXPANSION_MS}ms ${CARD_EXPANSION_EASING}, box-shadow ${CARD_EXPANSION_MS}ms ${CARD_EXPANSION_EASING}, transform ${CARD_EXPANSION_MS}ms ${CARD_EXPANSION_EASING}` : 'none',
                 willChange: expanded ? 'top, left, width, height, border-radius' : 'opacity, transform',
-                scrollbarWidth: 'thin',
+                scrollbarWidth: expanded ? 'thin' : 'none',
                 overscrollBehavior: 'contain'
               }}
               data-lenis-prevent={expanded ? '' : undefined}
             >
-              {activeRevealCardId === card.id && !expanded && galleryItems.length > 1 && (
-                <div className="floating-card-reveal" aria-hidden="true">
+              <div className="floating-card-cuboid-core" aria-hidden="true" />
+              {galleryItems.length > 0 && (
+                <div className="floating-card-image" aria-hidden="true">
+                  <img src={galleryItems[index % galleryItems.length].src} alt="" loading="lazy" decoding="async" />
+                </div>
+              )}
+              {revealedCardIds.has(card.id) && !expanded && galleryItems.length > 1 && (
+                <div
+                  className={`floating-card-reveal${activeRevealCardId === card.id ? ' is-active' : ''}`}
+                  style={{
+                    opacity: activeRevealCardId === card.id ? 1 : 0,
+                    visibility: activeRevealCardId === card.id ? 'visible' : 'hidden',
+                    filter: activeRevealCardId === card.id ? 'blur(0)' : 'blur(8px)',
+                    transform: activeRevealCardId === card.id ? 'scale(1)' : 'scale(.985)',
+                    transition: activeRevealCardId === card.id
+                      ? 'opacity 1100ms ease, filter 1100ms ease, transform 1100ms cubic-bezier(.16,1,.3,1), visibility 0s linear'
+                      : 'opacity 1100ms ease, filter 1100ms ease, transform 1100ms cubic-bezier(.16,1,.3,1), visibility 0s linear 1100ms'
+                  }}
+                  aria-hidden="true"
+                >
                   <LiquidReveal
                     className="floating-card-liquid"
                     image={galleryItems[index % galleryItems.length].src}
@@ -686,20 +780,22 @@ const HomePage = ({ onNavigate, onOpenInquiry, onOpenCardPage, onCloseCardPage, 
                   maxWidth: expanded ? '64rem' : undefined,
                   height: expanded ? undefined : 'auto',
                   margin: expanded ? 'auto' : undefined,
-                  padding: expanded ? 0 : isCompact ? '1.05rem 1.1rem' : '1.55rem 1.7rem',
+                  padding: expanded ? 0 : isCompact ? '1.25rem 1.2rem' : '1.7rem 1.8rem',
                   alignContent: 'center',
-                  gap: expanded ? '.9rem' : '.35rem',
+                  justifyItems: expanded ? 'stretch' : 'center',
+                  gap: expanded ? '.9rem' : '.7rem',
                   border: 0,
                   color: 'inherit',
                   background: 'transparent',
-                  textAlign: 'left',
+                  textAlign: expanded ? 'left' : 'center',
                   cursor: expanded ? 'default' : 'pointer'
                 }}
               >
-                <span style={{ color: 'var(--accent)', fontSize: expanded ? '.78rem' : '.66rem', fontWeight: 600, letterSpacing: '.12em' }}>{card.eyebrow}</span>
-                <strong style={{ fontSize: expanded ? 'clamp(2rem, 5vw, 4.3rem)' : isCompact ? '1.38rem' : '1.58rem', lineHeight: 1.08, fontWeight: 600, letterSpacing: '-.045em' }}>{card.title}</strong>
-                <span style={{ color: 'var(--ink-secondary)', fontSize: expanded ? 'clamp(1rem, 1.7vw, 1.25rem)' : isCompact ? '.96rem' : '1.05rem', lineHeight: 1.52, maxWidth: expanded ? '52rem' : undefined }}>{card.summary}</span>
-                  <span style={{ display: expanded ? 'none' : 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '.75rem', marginTop: '.25rem', color: 'var(--ink-muted)', fontSize: '.72rem' }}>
+                <span style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: '.9rem' }}>
+                  <span className="floating-card-symbol" style={{ display: 'grid', placeItems: 'center', width: '2.55rem', height: '2.55rem', padding: '.52rem', border: '1px solid rgba(var(--card-rgb), .34)', borderRadius: '50%', color: `rgba(var(--card-rgb), .98)`, background: `rgba(var(--card-rgb), .1)`, filter: 'drop-shadow(0 0 .55rem rgba(var(--card-rgb), .36))', flex: '0 0 auto' }}><CardSymbol kind={card.id} /></span>
+                  <strong style={{ fontSize: expanded ? 'clamp(2rem, 5vw, 4.3rem)' : isCompact ? '1.3rem' : '1.48rem', lineHeight: 1.22, fontWeight: 600, letterSpacing: '-.025em', textTransform: 'uppercase' }}>{card.title}</strong>
+                </span>
+                  <span style={{ display: expanded ? 'none' : 'flex', alignItems: 'center', justifyContent: 'center', gap: '.6rem', marginTop: '.6rem', color: 'var(--ink-muted)', fontSize: '.85rem' }}>
                   <span>Open page</span>
                   <span aria-hidden="true" style={{ color: 'var(--accent)', fontSize: '1rem', lineHeight: 1 }}>{expanded ? '−' : '+'}</span>
                 </span>

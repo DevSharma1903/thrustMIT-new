@@ -25,7 +25,7 @@
   --text-watermark: 13rem;
   --page-gutter: clamp(1.25rem, 5vw, 5rem);
   --section-space: clamp(5rem, 9vw, 9rem);
-  --font-primary: 'Onest', 'Arial', sans-serif;
+  --font-primary: 'JetBrains Mono', monospace;
   --ease-surface: cubic-bezier(0.165, 0.84, 0.44, 1);
   --ease-line: cubic-bezier(0.215, 0.61, 0.355, 1);
   font-synthesis: none;

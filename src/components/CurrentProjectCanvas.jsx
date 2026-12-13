@@ -3,10 +3,10 @@ import { Canvas, useFrame, useThree } from '@react-three/fiber';
 import * as THREE from 'three';
 
 const CAMERA_KEYS = [
-  { at: 0, position: [2.5, 2.45, 7.2], target: [0, 2.03, 0] },
-  { at: 0.34, position: [5.1, 0.9, 8.4], target: [0, 0.15, 0] },
-  { at: 0.68, position: [5.9, -1.05, 8.5], target: [0, -1.05, 0] },
-  { at: 1, position: [7.1, -1.5, 14.2], target: [0, -1.05, 0] }
+  { at: 0, position: [2, 5.7, 5.1], target: [0, 1.8, 0] },
+  { at: 0.34, position: [5.45, 3.1, 4.25], target: [0, 0.65, 0] },
+  { at: 0.68, position: [5.35, -3.35, 4.45], target: [0, -0.95, 0] },
+  { at: 1, position: [2, -5.8, 5.1], target: [0, -1.8, 0] }
 ];
 const CAMERA_DISTANCE = 8;
 
@@ -541,7 +541,7 @@ function RocketSculpture({ motionRef, xray }) {
   const railPositions = [-0.26, 0.26].flatMap((x) => [-0.27, 0.27].map((z) => [x, 0, z]));
 
   return (
-    <group ref={bodyRef}>
+    <group ref={bodyRef} scale={1.2}>
       <XRayInternals materials={xrayMaterials} />
       <group renderOrder={2}>
       <mesh geometry={narrowHull} position={[0, 0.84, 0]}>
