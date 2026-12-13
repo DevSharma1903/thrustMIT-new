@@ -3,6 +3,7 @@ import { Canvas, useFrame, useThree } from '@react-three/fiber';
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import { DRACOLoader } from 'three/examples/jsm/loaders/DRACOLoader.js';
+import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
 
 const CAMERA_DISTANCE = 8;
 const CAMERA_FOV = 37;
@@ -361,14 +362,101 @@ function XRayBrushMask({ motionRef, xray }) {
 const ORIGINAL_ROCKET_HEIGHT = (3.01 + 2.51) * 1.2;
 const ORIGINAL_ROCKET_PIVOT_Y = 0.25 * 1.2;
 // Adjust this multiplier to test Vayuvega's overall size; the camera scan adapts to it.
-const VAYUVEGA_SCALE = 2.0;
-const OUTER_AIRFRAME_COLOR = '#E06D2B';
-const INNER_ASSEMBLY_COLOR = '#F4F6FA';
+const VAYUVEGA_SCALE = 2.3;
 const CAMERA_HALF_VIEW_HEIGHT = CAMERA_DISTANCE * Math.tan(THREE.MathUtils.degToRad(CAMERA_FOV * 0.5));
 const MODEL_HALF_HEIGHT = ORIGINAL_ROCKET_HEIGHT * VAYUVEGA_SCALE * 0.5;
 const CAMERA_SCAN_MARGIN = 0.45;
 const CAMERA_START_Y = ORIGINAL_ROCKET_PIVOT_Y + MODEL_HALF_HEIGHT - CAMERA_HALF_VIEW_HEIGHT + CAMERA_SCAN_MARGIN;
 const CAMERA_END_Y = ORIGINAL_ROCKET_PIVOT_Y - MODEL_HALF_HEIGHT + CAMERA_HALF_VIEW_HEIGHT - CAMERA_SCAN_MARGIN;
+
+const createSoftbox = (environment, color, position, width, height) => {
+  const panel = new THREE.Mesh(
+    new THREE.PlaneGeometry(width, height),
+    new THREE.MeshBasicMaterial({ color, side: THREE.DoubleSide, toneMapped: false })
+  );
+  panel.position.set(...position);
+  panel.lookAt(0, 0, 0);
+  environment.add(panel);
+};
+
+const resolveRocketFinish = (sourceMaterial, isOuterShell, isInnerAssembly) => {
+  const name = sourceMaterial.name.toLowerCase();
+  const opaqueColor = sourceMaterial.name.match(/^Opaque\((\d+),(\d+),(\d+)\)/i);
+  let color;
+  let metalness = 0.42;
+  let roughness = 0.3;
+  let clearcoat = 0.18;
+
+  if (opaqueColor) {
+    color = new THREE.Color().setRGB(
+      Number(opaqueColor[1]) / 255,
+      Number(opaqueColor[2]) / 255,
+      Number(opaqueColor[3]) / 255,
+      THREE.SRGBColorSpace
+    );
+    color.lerp(new THREE.Color('#74818C'), 0.42);
+  } else if (name.includes('aluminum')) {
+    color = new THREE.Color('#B9C5CB');
+    metalness = 0.86;
+    roughness = 0.2;
+    clearcoat = 0.46;
+  } else if (name.includes('steel')) {
+    color = new THREE.Color('#718695');
+    metalness = 0.9;
+    roughness = 0.23;
+    clearcoat = 0.38;
+  } else if (name.includes('carbon_fiber')) {
+    color = new THREE.Color('#333A42');
+    metalness = 0.62;
+    roughness = 0.28;
+    clearcoat = 0.52;
+  } else if (name.includes('fabric_(grey)')) {
+    color = new THREE.Color('#777E83');
+    metalness = 0.08;
+    roughness = 0.76;
+    clearcoat = 0.02;
+  } else if (name.includes('fabric_(white)') || name.includes('abs_(white)')) {
+    color = new THREE.Color('#D8DEE0');
+    metalness = 0.12;
+    roughness = 0.52;
+    clearcoat = 0.12;
+  } else if (name.includes('enamel') && name.includes('red')) {
+    color = new THREE.Color('#A8483E');
+    metalness = 0.38;
+    roughness = 0.19;
+    clearcoat = 0.72;
+  } else if (name.includes('enamel') && name.includes('white')) {
+    color = new THREE.Color('#C7D0D3');
+    metalness = 0.52;
+    roughness = 0.17;
+    clearcoat = 0.78;
+  } else if ((name.includes('enamel') || name.includes('metallic')) && name.includes('black')) {
+    color = new THREE.Color('#252B32');
+    metalness = name.includes('metallic') ? 0.78 : 0.45;
+    roughness = 0.2;
+    clearcoat = 0.6;
+  } else if (name.includes('powder_coat') && name.includes('yellow')) {
+    color = new THREE.Color('#B68A3C');
+    metalness = 0.32;
+    roughness = 0.4;
+  } else if (name.includes('powder_coat') && name.includes('dark_grey')) {
+    color = new THREE.Color('#454D54');
+    metalness = 0.48;
+    roughness = 0.34;
+  } else if (name.includes('plastic') || name.includes('matte')) {
+    color = new THREE.Color('#687178');
+    metalness = 0.18;
+    roughness = 0.42;
+    clearcoat = 0.12;
+  } else {
+    color = new THREE.Color(isOuterShell ? '#B8C3C9' : isInnerAssembly ? '#AEBCC3' : '#D0D5D8');
+    metalness = isOuterShell ? 0.78 : 0.5;
+    roughness = isOuterShell ? 0.22 : 0.28;
+    clearcoat = isOuterShell ? 0.55 : 0.32;
+  }
+
+  return { color, metalness, roughness, clearcoat };
+};
 
 const addMaterialTextures = (material, textureSet) => {
   const list = Array.isArray(material) ? material : [material];
@@ -475,14 +563,26 @@ function VayuvegaModel({ url, xray, onStatus }) {
             const material = sourceMaterial.clone();
             materials.add(material);
             addMaterialTextures(material, textures);
+            const finish = resolveRocketFinish(sourceMaterial, isOuterShell, isInnerAssembly);
             if (isOuterShell) {
-              material.color.set(OUTER_AIRFRAME_COLOR);
-              material.emissive.set(OUTER_AIRFRAME_COLOR);
-              material.emissiveIntensity = 0.14;
-            } else if (isInnerAssembly) {
-              material.color.set(INNER_ASSEMBLY_COLOR);
-              material.emissive.set(INNER_ASSEMBLY_COLOR);
-              material.emissiveIntensity = 0.035;
+              const materialName = sourceMaterial.name.toLowerCase();
+              if (materialName.includes('aluminum')) finish.color.set('#61717B');
+              else if (materialName.includes('enamel') && materialName.includes('white')) finish.color.set('#78848A');
+              else if (materialName.includes('plastic')) finish.color.set('#414B52');
+              finish.metalness = Math.max(finish.metalness, 0.76);
+              finish.roughness = Math.max(finish.roughness, 0.26);
+              finish.clearcoat = Math.min(finish.clearcoat, 0.5);
+            }
+            material.color.copy(finish.color);
+            material.metalness = finish.metalness;
+            material.roughness = finish.roughness;
+            material.envMapIntensity = isOuterShell ? 1.18 : 1.3;
+            if (material.isMeshPhysicalMaterial) {
+              material.clearcoat = finish.clearcoat;
+              material.clearcoatRoughness = Math.min(finish.roughness, 0.24);
+            }
+            if (isOuterShell || isInnerAssembly) {
+              material.emissiveIntensity = Math.min(material.emissiveIntensity || 0, 0.025);
             }
             installAerospaceShader(material, isOuterShell ? 0.92 : 0.58, isOuterShell ? xray : null);
             if (isOuterShell) {
@@ -562,6 +662,30 @@ function RocketSculpture({ motionRef, xray, modelUrl, onModelStatus }) {
 }
 
 function StageScene({ motionRef, modelUrl, onModelStatus }) {
+  const { gl, scene } = useThree();
+  useEffect(() => {
+    const environment = new RoomEnvironment();
+    createSoftbox(environment, '#9EC5FF', [-8, 5, 5], 2.1, 7.2);
+    createSoftbox(environment, '#E06D2B', [7, 2, 5], 1.8, 6.4);
+    createSoftbox(environment, '#8299B4', [-2, -3, -8], 4.2, 2.4);
+    createSoftbox(environment, '#F4F6FA', [1, 9, -1], 5.2, 1.6);
+
+    const generator = new THREE.PMREMGenerator(gl);
+    const reflectionTarget = generator.fromScene(environment, 0.04);
+    const previousEnvironment = scene.environment;
+    const previousIntensity = scene.environmentIntensity;
+    scene.environment = reflectionTarget.texture;
+    scene.environmentIntensity = 0.82;
+    environment.dispose();
+    generator.dispose();
+
+    return () => {
+      scene.environment = previousEnvironment;
+      scene.environmentIntensity = previousIntensity;
+      reflectionTarget.dispose();
+    };
+  }, [gl, scene]);
+
   const xray = useMemo(() => {
     const canvas = document.createElement('canvas');
     canvas.width = 1;
@@ -582,10 +706,10 @@ function StageScene({ motionRef, modelUrl, onModelStatus }) {
     <>
       <color attach="background" args={['#06070A']} />
       <Backdrop motionRef={motionRef} />
-      <ambientLight intensity={0.28} color="#9BA9C0" />
-      <directionalLight position={[-4.5, 5.5, 5]} intensity={3.2} color="#E6ECF5" />
-      <directionalLight position={[4.5, 1.8, -4]} intensity={4.4} color="#9EC5FF" />
-      <pointLight position={[2.8, -2.1, 3.8]} intensity={16} distance={8} color="#E06D2B" />
+      <ambientLight intensity={0.2} color="#9BA9C0" />
+      <directionalLight position={[-4.5, 5.5, 5]} intensity={2.2} color="#E8C5A7" />
+      <directionalLight position={[4.5, 1.8, -4]} intensity={3.1} color="#9EC5FF" />
+      <pointLight position={[2.8, -2.1, 3.8]} intensity={9} distance={8} color="#E06D2B" />
       <XRayBrushMask motionRef={motionRef} xray={xray} />
       <DustField motionRef={motionRef} />
       <RocketSculpture motionRef={motionRef} xray={xray} modelUrl={modelUrl} onModelStatus={onModelStatus} />
