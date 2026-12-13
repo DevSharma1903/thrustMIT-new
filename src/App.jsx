@@ -48,12 +48,15 @@ const App = () => {
   const [selectedAlumniYear, setSelectedAlumniYear] = useState(null);
   const [pendingSection, setPendingSection] = useState(() => window.location.hash.slice(1));
   const [introReady, setIntroReady] = useState(false);
+  const [stageReady, setStageReady] = useState(() => route.page !== 'home');
   const [menuOpen, setMenuOpen] = useState(false);
   const [inquiryOpen, setInquiryOpen] = useState(false);
   const lenisRef = useRef(null);
   const rafRef = useRef(0);
   const lockReasonsRef = useRef(new Set());
   const originalOverflowRef = useRef('');
+
+  const markStageReady = useCallback(() => setStageReady(true), []);
 
   const stopScroll = useCallback((reason = 'overlay') => {
     const html = document.documentElement;
@@ -187,7 +190,7 @@ const App = () => {
 
   const renderPage = () => {
     switch (route.page) {
-      case 'home': return <HomePage onNavigate={navigate} onOpenInquiry={openInquiry} onOpenCardPage={openHomeCardPage} onCloseCardPage={closeHomeCardPage} embeddedPage={renderEmbeddedPage(homeCardRoute)} embeddedPagePath={homeCardRoute?.path} introReady={introReady} />;
+      case 'home': return <HomePage onNavigate={navigate} onOpenInquiry={openInquiry} onOpenCardPage={openHomeCardPage} onCloseCardPage={closeHomeCardPage} onStageReady={markStageReady} embeddedPage={renderEmbeddedPage(homeCardRoute)} embeddedPagePath={homeCardRoute?.path} introReady={introReady} />;
       case 'projects': return <Projects onNavigateToProject={(projectId) => navigate(`/projects/${projectId}`)} />;
       case 'team': return <Team onNavigate={navigate} />;
       case 'alumni': return <Alumni initialYear={selectedAlumniYear} />;
@@ -209,7 +212,7 @@ const App = () => {
       <Footer onNavigate={navigate} onOpenInquiry={openInquiry} />
       <NavMenu open={menuOpen} onClose={() => setMenuOpen(false)} onNavigate={navigate} onOpenInquiry={openInquiry} />
       <RequestModal open={inquiryOpen} onClose={closeInquiry} stopScroll={stopScroll} startScroll={startScroll} />
-      {!introReady && <PageLoader onComplete={() => setIntroReady(true)} stopScroll={stopScroll} startScroll={startScroll} />}
+      {!introReady && <PageLoader ready={route.page !== 'home' || stageReady} onComplete={() => setIntroReady(true)} stopScroll={stopScroll} startScroll={startScroll} />}
     </div>
   );
 };

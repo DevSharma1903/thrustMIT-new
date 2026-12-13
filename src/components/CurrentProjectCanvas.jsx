@@ -1,29 +1,16 @@
-import { useEffect, useMemo, useRef } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Canvas, useFrame, useThree } from '@react-three/fiber';
 import * as THREE from 'three';
+import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
+import { DRACOLoader } from 'three/examples/jsm/loaders/DRACOLoader.js';
 
-const CAMERA_KEYS = [
-  { at: 0, position: [2, 5.7, 5.1], target: [0, 1.8, 0] },
-  { at: 0.34, position: [5.45, 3.1, 4.25], target: [0, 0.65, 0] },
-  { at: 0.68, position: [5.35, -3.35, 4.45], target: [0, -0.95, 0] },
-  { at: 1, position: [2, -5.8, 5.1], target: [0, -1.8, 0] }
-];
 const CAMERA_DISTANCE = 8;
+const CAMERA_FOV = 37;
 
 const clamp01 = (value) => Math.max(0, Math.min(1, value));
 const smoothStep = (value) => value * value * (3 - 2 * value);
 
-const createAlloy = (color, roughness, edgeStrength, xray = null, revealInside = false) => {
-  const material = new THREE.MeshPhysicalMaterial({
-    color,
-    metalness: 0.86,
-    roughness,
-    clearcoat: 0.42,
-    clearcoatRoughness: 0.32,
-    transparent: Boolean(xray),
-    depthWrite: !xray
-  });
-
+const installAerospaceShader = (material, edgeStrength, xray = null, revealInside = false) => {
   material.onBeforeCompile = (shader) => {
     shader.uniforms.uCoolRim = { value: new THREE.Color('#9EC5FF') };
     shader.uniforms.uWarmRim = { value: new THREE.Color('#E06D2B') };
@@ -371,165 +358,194 @@ function XRayBrushMask({ motionRef, xray }) {
   return null;
 }
 
-function Fins({ alloy, darkAlloy }) {
-  const finGeometry = useMemo(() => {
-    const shape = new THREE.Shape();
-    shape.moveTo(0, 0.18);
-    shape.lineTo(0.43, -0.2);
-    shape.lineTo(0.58, -1.03);
-    shape.lineTo(0.39, -0.98);
-    shape.lineTo(0.17, -0.28);
-    shape.lineTo(0, -0.1);
-    shape.closePath();
-    const geometry = new THREE.ExtrudeGeometry(shape, { depth: 0.065, bevelEnabled: true, bevelSegments: 2, steps: 1, bevelSize: 0.022, bevelThickness: 0.022 });
-    geometry.translate(0, 0, -0.032);
-    return geometry;
-  }, []);
-  useEffect(() => () => finGeometry.dispose(), [finGeometry]);
+const ORIGINAL_ROCKET_HEIGHT = (3.01 + 2.51) * 1.2;
+const ORIGINAL_ROCKET_PIVOT_Y = 0.25 * 1.2;
+// Adjust this multiplier to test Vayuvega's overall size; the camera scan adapts to it.
+const VAYUVEGA_SCALE = 2.0;
+const OUTER_AIRFRAME_COLOR = '#E06D2B';
+const INNER_ASSEMBLY_COLOR = '#F4F6FA';
+const CAMERA_HALF_VIEW_HEIGHT = CAMERA_DISTANCE * Math.tan(THREE.MathUtils.degToRad(CAMERA_FOV * 0.5));
+const MODEL_HALF_HEIGHT = ORIGINAL_ROCKET_HEIGHT * VAYUVEGA_SCALE * 0.5;
+const CAMERA_SCAN_MARGIN = 0.45;
+const CAMERA_START_Y = ORIGINAL_ROCKET_PIVOT_Y + MODEL_HALF_HEIGHT - CAMERA_HALF_VIEW_HEIGHT + CAMERA_SCAN_MARGIN;
+const CAMERA_END_Y = ORIGINAL_ROCKET_PIVOT_Y - MODEL_HALF_HEIGHT + CAMERA_HALF_VIEW_HEIGHT - CAMERA_SCAN_MARGIN;
 
-  return (
-    <group position={[0, -1.23, 0]}>
-      {[0, Math.PI / 2, Math.PI, Math.PI * 1.5].map((angle, index) => (
-        <group key={angle} rotation={[0, angle, 0]}>
-          <mesh geometry={finGeometry} castShadow={false} receiveShadow={false}>
-            <primitive object={index % 2 ? darkAlloy : alloy} attach="material" />
-          </mesh>
-          <mesh position={[0.3, -0.48, 0]}>
-            <boxGeometry args={[0.29, 0.035, 0.076]} />
-            <primitive object={darkAlloy} attach="material" />
-          </mesh>
-        </group>
-      ))}
-    </group>
-  );
+const addMaterialTextures = (material, textureSet) => {
+  const list = Array.isArray(material) ? material : [material];
+  list.forEach((entry) => {
+    if (!entry) return;
+    Object.values(entry).forEach((value) => {
+      if (value?.isTexture) textureSet.add(value);
+    });
+  });
+};
+
+function VayuvegaModel({ url, xray, onStatus }) {
+  const [pivot, setPivot] = useState(null);
+
+  useEffect(() => {
+    const dracoLoader = new DRACOLoader();
+    dracoLoader.setDecoderPath('/draco/');
+    dracoLoader.preload();
+    const gltfLoader = new GLTFLoader();
+    gltfLoader.setDRACOLoader(dracoLoader);
+    const geometries = new Set();
+    const materials = new Set();
+    const textures = new Set();
+    let modelPivot = null;
+    let request = null;
+    let disposed = false;
+    let decoderDisposed = false;
+
+    const disposeDecoder = () => {
+      if (decoderDisposed) return;
+      decoderDisposed = true;
+      dracoLoader.dispose();
+    };
+    const disposeModel = () => {
+      modelPivot?.removeFromParent();
+      geometries.forEach((geometry) => geometry.dispose());
+      materials.forEach((material) => material.dispose());
+      textures.forEach((texture) => texture.dispose());
+      geometries.clear();
+      materials.clear();
+      textures.clear();
+      modelPivot = null;
+    };
+
+    setPivot(null);
+    onStatus('loading');
+    request = gltfLoader.load(url, (gltf) => {
+      const model = gltf.scene;
+      model.traverse((node) => {
+        if (node.geometry) geometries.add(node.geometry);
+        if (node.material) {
+          const sourceMaterials = Array.isArray(node.material) ? node.material : [node.material];
+          sourceMaterials.forEach((material) => materials.add(material));
+          addMaterialTextures(node.material, textures);
+        }
+      });
+
+      try {
+        model.updateMatrixWorld(true);
+        const bounds = new THREE.Box3().setFromObject(model);
+        const size = bounds.getSize(new THREE.Vector3());
+        const center = bounds.getCenter(new THREE.Vector3());
+        if (!Number.isFinite(size.y) || size.y <= 0) throw new Error('Vayuvega GLB has no usable vertical bounds.');
+
+        const normalizationScale = (ORIGINAL_ROCKET_HEIGHT / size.y) * VAYUVEGA_SCALE;
+        modelPivot = new THREE.Group();
+        modelPivot.name = 'vayuvega-normalized-pivot';
+        modelPivot.scale.setScalar(normalizationScale);
+        modelPivot.position.set(
+          -center.x * normalizationScale,
+          ORIGINAL_ROCKET_PIVOT_Y - center.y * normalizationScale,
+          -center.z * normalizationScale
+        );
+        modelPivot.add(model);
+
+        let foundOuterShell = false;
+        let foundInnerAssembly = false;
+        model.traverse((node) => {
+          if (!node.isMesh) return;
+          node.castShadow = true;
+          node.receiveShadow = true;
+
+          const sourceMaterials = Array.isArray(node.material) ? node.material : [node.material];
+          const meshName = node.name.toLowerCase();
+          const materialNames = sourceMaterials.map((material) => material?.name?.toLowerCase() || '');
+          let hasOuterNodeName = meshName.includes('outer_airframe');
+          let hasInnerNodeName = meshName.includes('internal_assembly') || meshName.includes('inner_airframe');
+          let ancestor = node.parent;
+          while (ancestor) {
+            const ancestorName = ancestor.name.toLowerCase();
+            hasOuterNodeName ||= ancestorName.includes('outer_airframe');
+            hasInnerNodeName ||= ancestorName.includes('internal_assembly') || ancestorName.includes('inner_airframe');
+            ancestor = ancestor.parent;
+          }
+          const isOuterShell = hasOuterNodeName
+            || materialNames.some((name) => name === 'carbon_airframe');
+          const isInnerAssembly = hasInnerNodeName
+            || materialNames.some((name) => name === 'internal_hardware');
+          foundOuterShell ||= isOuterShell;
+          foundInnerAssembly ||= isInnerAssembly;
+          node.renderOrder = isOuterShell ? 2 : 1;
+
+          const patchedMaterials = sourceMaterials.map((sourceMaterial) => {
+            const material = sourceMaterial.clone();
+            materials.add(material);
+            addMaterialTextures(material, textures);
+            if (isOuterShell) {
+              material.color.set(OUTER_AIRFRAME_COLOR);
+              material.emissive.set(OUTER_AIRFRAME_COLOR);
+              material.emissiveIntensity = 0.14;
+            } else if (isInnerAssembly) {
+              material.color.set(INNER_ASSEMBLY_COLOR);
+              material.emissive.set(INNER_ASSEMBLY_COLOR);
+              material.emissiveIntensity = 0.035;
+            }
+            installAerospaceShader(material, isOuterShell ? 0.92 : 0.58, isOuterShell ? xray : null);
+            if (isOuterShell) {
+              material.transparent = true;
+              material.depthWrite = false;
+            } else if (isInnerAssembly && !material.transparent) {
+              material.depthWrite = true;
+            }
+            material.needsUpdate = true;
+            return material;
+          });
+          node.material = Array.isArray(node.material) ? patchedMaterials : patchedMaterials[0];
+        });
+
+        if (!foundOuterShell || !foundInnerAssembly) {
+          throw new Error(`Vayuvega GLB is missing its expected airframe layers (outer: ${foundOuterShell}, inner: ${foundInnerAssembly}).`);
+        }
+        if (disposed) {
+          disposeModel();
+          disposeDecoder();
+          return;
+        }
+        setPivot(modelPivot);
+        onStatus('ready');
+      } catch (error) {
+        disposeModel();
+        if (!disposed) {
+          console.error('[CurrentProjectCanvas] Could not prepare Vayuvega GLB.', error);
+          onStatus('error');
+        }
+      }
+    }, undefined, () => {
+      if (!disposed) onStatus('error');
+    });
+
+    return () => {
+      disposed = true;
+      request?.abort();
+      disposeModel();
+      disposeDecoder();
+    };
+  }, [url, xray, onStatus]);
+
+  return pivot ? <primitive object={pivot} dispose={null} /> : null;
 }
 
-function XRayInternals({ materials }) {
-  const conduits = [[-0.17, 0], [0.17, 0], [0, -0.17], [0, 0.17]];
-  const panels = [[-0.11, 0.58, 0.13], [0.11, 0.58, 0.13], [-0.11, -0.35, 0.13], [0.11, -0.35, 0.13]];
-  return (
-    <group renderOrder={1}>
-      <mesh position={[0, 0.14, 0]}>
-        <cylinderGeometry args={[0.072, 0.072, 3.2, 20]} />
-        <primitive object={materials.core} attach="material" />
-      </mesh>
-      {[1.22, 0.7, 0.12, -0.54, -1.24].map((y, index) => (
-        <group key={y} position={[0, y, 0]}>
-          <mesh rotation={[Math.PI / 2, 0, 0]}>
-            <torusGeometry args={[index === 0 ? 0.235 : 0.265, index % 2 ? 0.014 : 0.022, 8, 48]} />
-            <primitive object={index % 2 ? materials.frame : materials.bright} attach="material" />
-          </mesh>
-          <mesh>
-            <cylinderGeometry args={[0.245, 0.245, 0.026, 40]} />
-            <primitive object={materials.frame} attach="material" />
-          </mesh>
-        </group>
-      ))}
-      {conduits.map(([x, z], index) => (
-        <mesh key={`conduit-${index}`} position={[x, 0.13, z]}>
-          <cylinderGeometry args={[index === 0 ? 0.018 : 0.011, index === 0 ? 0.018 : 0.011, 2.56, 10]} />
-          <primitive object={index === 0 ? materials.amber : materials.bright} attach="material" />
-        </mesh>
-      ))}
-      {panels.map(([x, y, z], index) => (
-        <group key={`panel-${index}`} position={[x, y, z]} rotation={[0, index % 2 ? Math.PI : 0, index % 2 ? -0.08 : 0.08]}>
-          <mesh>
-            <boxGeometry args={[0.19, 0.32, 0.028]} />
-            <primitive object={materials.panel} attach="material" />
-          </mesh>
-          {[0, 1, 2].map((row) => (
-            <mesh key={row} position={[0, -0.1 + row * 0.09, 0.019]}>
-              <boxGeometry args={[0.115 + (row % 2) * 0.035, 0.028, 0.012]} />
-              <primitive object={row === 1 ? materials.amber : materials.bright} attach="material" />
-            </mesh>
-          ))}
-        </group>
-      ))}
-      <mesh position={[0, 2.03, 0]}>
-        <cylinderGeometry args={[0.145, 0.22, 0.58, 24]} />
-        <primitive object={materials.bright} attach="material" />
-      </mesh>
-      <mesh position={[0, 2.41, 0]}>
-        <sphereGeometry args={[0.115, 20, 16]} />
-        <primitive object={materials.amber} attach="material" />
-      </mesh>
-      <mesh position={[0, -1.63, 0]} rotation={[Math.PI, 0, 0]}>
-        <cylinderGeometry args={[0.11, 0.22, 0.52, 24, 1, true]} />
-        <primitive object={materials.frame} attach="material" />
-      </mesh>
-    </group>
-  );
-}
-
-function RocketSculpture({ motionRef, xray }) {
+function RocketSculpture({ motionRef, xray, modelUrl, onModelStatus }) {
   const bodyRef = useRef(null);
   const { camera } = useThree();
-  const alloy = useMemo(() => createAlloy('#333944', 0.28, 0.82, xray), [xray]);
-  const lightAlloy = useMemo(() => createAlloy('#7F8998', 0.23, 1.05, xray), [xray]);
-  const darkAlloy = useMemo(() => createAlloy('#151A22', 0.42, 0.64, xray), [xray]);
-  const ceramic = useMemo(() => createAlloy('#26242A', 0.34, 0.7, xray), [xray]);
-  const xrayMaterials = useMemo(() => ({
-    core: createAlloy('#28303A', 0.34, 0.75, xray, true),
-    frame: createAlloy('#657183', 0.26, 0.9, xray, true),
-    bright: createAlloy('#CFD7E2', 0.22, 1.1, xray, true),
-    panel: createAlloy('#3A4554', 0.32, 0.8, xray, true),
-    amber: createAlloy('#E06D2B', 0.24, 1.4, xray, true)
-  }), [xray]);
-  const noseGeometry = useMemo(() => new THREE.LatheGeometry([
-    new THREE.Vector2(0.345, 0), new THREE.Vector2(0.34, 0.12), new THREE.Vector2(0.31, 0.34),
-    new THREE.Vector2(0.25, 0.58), new THREE.Vector2(0.17, 0.83), new THREE.Vector2(0.075, 1.08),
-    new THREE.Vector2(0.012, 1.3), new THREE.Vector2(0, 1.34)
-  ], 96), []);
-  const narrowHull = useMemo(() => new THREE.LatheGeometry([
-    new THREE.Vector2(0, -0.83), new THREE.Vector2(0.34, -0.83), new THREE.Vector2(0.365, -0.77),
-    new THREE.Vector2(0.365, 0.77), new THREE.Vector2(0.34, 0.83), new THREE.Vector2(0, 0.83)
-  ], 96), []);
-  const lowerHull = useMemo(() => new THREE.LatheGeometry([
-    new THREE.Vector2(0, -0.78), new THREE.Vector2(0.305, -0.78), new THREE.Vector2(0.37, -0.68),
-    new THREE.Vector2(0.392, -0.5), new THREE.Vector2(0.392, 0.58), new THREE.Vector2(0.355, 0.76),
-    new THREE.Vector2(0, 0.76)
-  ], 96), []);
-  const nozzleGeometry = useMemo(() => new THREE.LatheGeometry([
-    new THREE.Vector2(0.18, 0.22), new THREE.Vector2(0.245, 0.12), new THREE.Vector2(0.24, -0.08),
-    new THREE.Vector2(0.34, -0.47), new THREE.Vector2(0.36, -0.54), new THREE.Vector2(0.23, -0.48),
-    new THREE.Vector2(0.19, -0.12), new THREE.Vector2(0.17, 0.08)
-  ], 96), []);
-  const scratchTarget = useMemo(() => new THREE.Vector3(), []);
+  const scratchTarget = useMemo(() => new THREE.Vector3(0, CAMERA_START_Y, 0), []);
   const cameraGoal = useMemo(() => new THREE.Vector3(), []);
-  const cameraEnd = useMemo(() => new THREE.Vector3(), []);
   const targetGoal = useMemo(() => new THREE.Vector3(), []);
-  const targetEnd = useMemo(() => new THREE.Vector3(), []);
-
-  useEffect(() => () => {
-    [alloy, lightAlloy, darkAlloy, ceramic, ...Object.values(xrayMaterials)].forEach((material) => material.dispose());
-    [noseGeometry, narrowHull, lowerHull, nozzleGeometry].forEach((geometry) => geometry.dispose());
-  }, [alloy, lightAlloy, darkAlloy, ceramic, xrayMaterials, noseGeometry, narrowHull, lowerHull, nozzleGeometry]);
 
   useFrame((state, delta) => {
     const motion = motionRef.current;
     const progress = motion.reducedMotion ? 0 : clamp01(motion.scroll || 0);
-    let index = 0;
-    while (index < CAMERA_KEYS.length - 2 && progress > CAMERA_KEYS[index + 1].at) index += 1;
-    const from = CAMERA_KEYS[index];
-    const to = CAMERA_KEYS[index + 1];
-    const local = smoothStep(clamp01((progress - from.at) / (to.at - from.at)));
-    cameraGoal.set(from.position[0], from.position[1], from.position[2]);
-    cameraEnd.set(to.position[0], to.position[1], to.position[2]);
-    cameraGoal.lerp(cameraEnd, local);
-    targetGoal.set(from.target[0], from.target[1], from.target[2]);
-    targetEnd.set(to.target[0], to.target[1], to.target[2]);
-    targetGoal.lerp(targetEnd, local);
-    const pointerX = motion.reducedMotion ? 0 : (motion.mouseX || 0);
-    const pointerY = motion.reducedMotion ? 0 : (motion.mouseY || 0);
-    cameraGoal.x += pointerX * 0.34;
-    cameraGoal.y -= pointerY * 0.22;
-    if (cameraGoal.lengthSq() < 1e-6) cameraGoal.set(0, 0, 1);
-    cameraGoal.setLength(CAMERA_DISTANCE);
+    const scanProgress = smoothStep(progress);
+    const cameraY = THREE.MathUtils.lerp(CAMERA_START_Y, CAMERA_END_Y, scanProgress);
+    cameraGoal.set(0, cameraY, CAMERA_DISTANCE);
+    targetGoal.set(0, cameraY, 0);
     const damping = 1 - Math.exp(-5.8 * Math.max(0.001, delta));
     camera.position.lerp(cameraGoal, damping);
     scratchTarget.lerp(targetGoal, damping);
-    if (camera.position.lengthSq() < 1e-6) camera.position.set(0, 0, 1);
-    camera.position.setLength(CAMERA_DISTANCE);
     camera.lookAt(scratchTarget);
 
     if (bodyRef.current) {
@@ -538,69 +554,14 @@ function RocketSculpture({ motionRef, xray }) {
     }
   });
 
-  const railPositions = [-0.26, 0.26].flatMap((x) => [-0.27, 0.27].map((z) => [x, 0, z]));
-
   return (
-    <group ref={bodyRef} scale={1.2}>
-      <XRayInternals materials={xrayMaterials} />
-      <group renderOrder={2}>
-      <mesh geometry={narrowHull} position={[0, 0.84, 0]}>
-        <primitive object={alloy} attach="material" />
-      </mesh>
-      <mesh geometry={lowerHull} position={[0, -0.91, 0]}>
-        <primitive object={darkAlloy} attach="material" />
-      </mesh>
-      <mesh geometry={noseGeometry} position={[0, 1.67, 0]}>
-        <primitive object={lightAlloy} attach="material" />
-      </mesh>
-
-      <mesh position={[0, 1.64, 0]}>
-        <cylinderGeometry args={[0.348, 0.348, 0.075, 72]} />
-        <primitive object={darkAlloy} attach="material" />
-      </mesh>
-      <mesh position={[0, 0.94, 0]}>
-        <cylinderGeometry args={[0.384, 0.384, 0.065, 72]} />
-        <primitive object={lightAlloy} attach="material" />
-      </mesh>
-      <mesh position={[0, -0.07, 0]}>
-        <cylinderGeometry args={[0.375, 0.375, 0.17, 72]} />
-        <primitive object={lightAlloy} attach="material" />
-      </mesh>
-      <mesh position={[0, -0.07, 0]}>
-        <cylinderGeometry args={[0.36, 0.36, 0.16, 72]} />
-        <primitive object={darkAlloy} attach="material" />
-      </mesh>
-      <mesh position={[0, -0.155, 0]}>
-        <cylinderGeometry args={[0.377, 0.377, 0.025, 72]} />
-        <primitive object={ceramic} attach="material" />
-      </mesh>
-      <mesh position={[0, -1.64, 0]}>
-        <cylinderGeometry args={[0.323, 0.323, 0.055, 72]} />
-        <primitive object={lightAlloy} attach="material" />
-      </mesh>
-
-      {railPositions.map(([x, , z]) => (
-        <mesh key={`${x}-${z}`} position={[x, 0.13, z]}>
-          <cylinderGeometry args={[0.012, 0.012, 2.35, 10]} />
-          <primitive object={lightAlloy} attach="material" />
-        </mesh>
-      ))}
-
-      <mesh geometry={nozzleGeometry} position={[0, -1.93, 0]}>
-        <primitive object={ceramic} attach="material" />
-      </mesh>
-      <mesh position={[0, -2.48, 0]} rotation={[Math.PI, 0, 0]}>
-        <cylinderGeometry args={[0.22, 0.22, 0.055, 72]} />
-        <primitive object={darkAlloy} attach="material" />
-      </mesh>
-
-      <Fins alloy={lightAlloy} darkAlloy={darkAlloy} />
-      </group>
+    <group ref={bodyRef}>
+      <VayuvegaModel url={modelUrl} xray={xray} onStatus={onModelStatus} />
     </group>
   );
 }
 
-function StageScene({ motionRef }) {
+function StageScene({ motionRef, modelUrl, onModelStatus }) {
   const xray = useMemo(() => {
     const canvas = document.createElement('canvas');
     canvas.width = 1;
@@ -627,7 +588,7 @@ function StageScene({ motionRef }) {
       <pointLight position={[2.8, -2.1, 3.8]} intensity={16} distance={8} color="#E06D2B" />
       <XRayBrushMask motionRef={motionRef} xray={xray} />
       <DustField motionRef={motionRef} />
-      <RocketSculpture motionRef={motionRef} xray={xray} />
+      <RocketSculpture motionRef={motionRef} xray={xray} modelUrl={modelUrl} onModelStatus={onModelStatus} />
     </>
   );
 }
@@ -641,22 +602,46 @@ const STAGE_STYLE = {
   pointerEvents: 'none'
 };
 
-const CurrentProjectCanvas = ({ motionRef, active = true, onCreated }) => (
-  <Canvas
-    dpr={[1, 2]}
-    camera={{ position: [2.5, 2.45, 7.2], fov: 37, near: 0.1, far: 80 }}
-    gl={{ alpha: false, antialias: true, powerPreference: 'low-power', preserveDrawingBuffer: false }}
-    frameloop={active ? 'always' : 'never'}
-    onCreated={({ gl }) => {
-      gl.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
-      onCreated?.();
-    }}
-    fallback={null}
-    style={STAGE_STYLE}
-    aria-hidden="true"
-  >
-    <StageScene motionRef={motionRef} />
-  </Canvas>
-);
+const DESKTOP_MODEL_URL = '/models/Vayuvega.glb';
+const MOBILE_MODEL_URL = '/models/Vayuvega-mobile.glb';
+
+const CurrentProjectCanvas = ({ motionRef, active = true, onCreated, onReady }) => {
+  const [modelUrl, setModelUrl] = useState(() => (
+    typeof window !== 'undefined' && window.innerWidth <= 760 ? MOBILE_MODEL_URL : DESKTOP_MODEL_URL
+  ));
+  const [modelState, setModelState] = useState({ url: modelUrl, status: 'loading' });
+
+  useEffect(() => {
+    const updateModelProfile = () => {
+      setModelUrl(window.innerWidth <= 760 ? MOBILE_MODEL_URL : DESKTOP_MODEL_URL);
+    };
+    window.addEventListener('resize', updateModelProfile, { passive: true });
+    return () => window.removeEventListener('resize', updateModelProfile);
+  }, []);
+
+  const onModelStatus = useCallback((status) => {
+    setModelState({ url: modelUrl, status });
+    if (status === 'ready' || status === 'error') onReady?.(status);
+  }, [modelUrl, onReady]);
+  const modelReady = modelState.url === modelUrl && modelState.status === 'ready';
+
+  return (
+    <Canvas
+      dpr={[1, 2]}
+      camera={{ position: [0, CAMERA_START_Y, CAMERA_DISTANCE], fov: CAMERA_FOV, near: 0.1, far: 80 }}
+      gl={{ alpha: false, antialias: true, powerPreference: 'low-power', preserveDrawingBuffer: false }}
+      frameloop={active ? 'always' : 'never'}
+      onCreated={({ gl }) => {
+        gl.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+        onCreated?.();
+      }}
+      fallback={null}
+      style={{ ...STAGE_STYLE, opacity: modelReady ? 1 : 0, transition: 'opacity 420ms ease' }}
+      aria-hidden="true"
+    >
+      <StageScene motionRef={motionRef} modelUrl={modelUrl} onModelStatus={onModelStatus} />
+    </Canvas>
+  );
+};
 
 export default CurrentProjectCanvas;

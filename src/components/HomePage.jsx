@@ -86,7 +86,7 @@ const CardSymbol = ({ kind }) => (
   </svg>
 );
 
-const HomePage = ({ onNavigate, onOpenInquiry, onOpenCardPage, onCloseCardPage, embeddedPage, embeddedPagePath, introReady }) => {
+const HomePage = ({ onNavigate, onOpenInquiry, onOpenCardPage, onCloseCardPage, onStageReady, embeddedPage, embeddedPagePath, introReady }) => {
   const homeRef = useRef(null);
   const floatingCardRefs = useRef([]);
   const floatingCardMotionRefs = useRef(floatingCards.map(() => ({
@@ -116,6 +116,10 @@ const HomePage = ({ onNavigate, onOpenInquiry, onOpenCardPage, onCloseCardPage, 
   const closeTimerRef = useRef(0);
   const routeTimerRef = useRef(0);
   const revealTimerRef = useRef(0);
+
+  useEffect(() => {
+    if (!stageEligible) onStageReady?.();
+  }, [stageEligible, onStageReady]);
 
 
   const openFloatingCard = (cardId, event) => {
@@ -608,10 +612,10 @@ const HomePage = ({ onNavigate, onOpenInquiry, onOpenCardPage, onCloseCardPage, 
         fetchpriority="high"
         style={{ position: 'fixed', inset: 0, zIndex: 0, width: '100vw', height: '100vh', objectFit: 'cover', pointerEvents: 'none' }}
       />
-      {introReady && stageEligible && (
-        <StageErrorBoundary fallback={null}>
+      {stageEligible && (
+        <StageErrorBoundary fallback={null} onError={onStageReady}>
           <Suspense fallback={null}>
-          <CurrentProjectCanvas motionRef={motionRef} active={documentVisible && !embeddedPagePath} />
+          <CurrentProjectCanvas motionRef={motionRef} active={documentVisible && !embeddedPagePath} onReady={onStageReady} />
           </Suspense>
         </StageErrorBoundary>
       )}
