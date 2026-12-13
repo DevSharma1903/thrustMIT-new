@@ -7,8 +7,6 @@ const TelemetryDivider = ({ className = '' }) => {
   useEffect(() => {
     const path = pathRef.current;
     if (!path || !('IntersectionObserver' in window)) return undefined;
-    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return undefined;
-
     const length = path.getTotalLength();
     gsap.set(path, { strokeDasharray: length, strokeDashoffset: length });
     const observer = new IntersectionObserver(([entry]) => {
@@ -28,7 +26,7 @@ const TelemetryDivider = ({ className = '' }) => {
   return (
     <div className={`telemetry-rule ${className}`} aria-hidden="true">
       <span className="registration-mark">+</span>
-      <svg viewBox="0 0 1000 8" preserveAspectRatio="none"><path ref={pathRef} d="M0 4H1000" /></svg>
+      <svg viewBox="0 0 1000 8" preserveAspectRatio="none"><path ref={pathRef} d="M0 4H210L216 1H222L228 4H526L532 2H538L544 4H786L792 1H798L804 4H1000" /></svg>
       <span className="registration-mark">+</span>
     </div>
   );

@@ -1,85 +1,83 @@
 import { lazy, Suspense, useEffect, useRef, useState } from 'react';
-import { currentProjectStage } from '../data/media.js';
 import StageErrorBoundary from './StageErrorBoundary.jsx';
 
 const LazyProjectCanvas = lazy(() => import('./CurrentProjectCanvas.jsx'));
 
 const hasLowPowerProfile = () => {
   const connection = navigator.connection || navigator.mozConnection || navigator.webkitConnection;
-  const lowMemory = typeof navigator.deviceMemory === 'number' && navigator.deviceMemory <= 2;
-  const lowCoreCount = typeof navigator.hardwareConcurrency === 'number' && navigator.hardwareConcurrency <= 2;
-  return Boolean(connection?.saveData || lowMemory || lowCoreCount);
+  return Boolean(connection?.saveData
+    || (typeof navigator.deviceMemory === 'number' && navigator.deviceMemory <= 2)
+    || (typeof navigator.hardwareConcurrency === 'number' && navigator.hardwareConcurrency <= 2));
 };
 
-const CurrentProjectVisual = ({ poster, label, status, coordinate }) => {
+const canCreateWebGLContext = () => {
+  if (!('WebGLRenderingContext' in window)) return false;
+  try {
+    const probe = document.createElement('canvas');
+    const context = probe.getContext('webgl2') || probe.getContext('webgl');
+    const loseContext = context?.getExtension('WEBGL_lose_context');
+    if (!loseContext) return false;
+    loseContext.loseContext();
+    return true;
+  } catch {
+    return false;
+  }
+};
+
+const CurrentProjectVisual = ({ poster, motionRef }) => {
   const visualRef = useRef(null);
-  const [motionAllowed, setMotionAllowed] = useState(false);
   const [stageRequested, setStageRequested] = useState(false);
   const [stageVisible, setStageVisible] = useState(false);
   const [stageRendered, setStageRendered] = useState(false);
+  const [documentVisible, setDocumentVisible] = useState(() => !document.hidden);
 
   useEffect(() => {
-    const motionPreference = window.matchMedia('(prefers-reduced-motion: reduce)');
-    const updateMotionPreference = () => setMotionAllowed(!motionPreference.matches);
-    updateMotionPreference();
-    motionPreference.addEventListener?.('change', updateMotionPreference);
-    return () => motionPreference.removeEventListener?.('change', updateMotionPreference);
+    const updateVisibility = () => setDocumentVisible(!document.hidden);
+    document.addEventListener('visibilitychange', updateVisibility);
+    return () => document.removeEventListener('visibilitychange', updateVisibility);
   }, []);
 
-  const modelUrl = typeof window !== 'undefined' && window.matchMedia('(max-width: 780px)').matches
-    ? currentProjectStage.mobileModelUrl
-    : currentProjectStage.desktopModelUrl;
-  const previewRequested = import.meta.env.DEV
-    && typeof window !== 'undefined'
-    && new URLSearchParams(window.location.search).has('stage-preview');
-  const stageApproved = currentProjectStage.status === 'approved'
-    && (currentProjectStage.posterMatchesModel || previewRequested)
-    && currentProjectStage.posterUrl
-    && modelUrl;
-  const webglAvailable = typeof window !== 'undefined' && 'WebGLRenderingContext' in window;
-
   useEffect(() => {
-    const visual = visualRef.current;
-    if (!visual || !stageApproved || !motionAllowed || !webglAvailable || hasLowPowerProfile()) return undefined;
-    if (!('IntersectionObserver' in window)) return undefined;
-
-    const preloadObserver = new IntersectionObserver(([entry]) => {
+    const stage = visualRef.current;
+    if (!stage || hasLowPowerProfile() || !canCreateWebGLContext() || !('IntersectionObserver' in window)) return undefined;
+    let preloadTimer;
+    const loadObserver = new IntersectionObserver(([entry]) => {
       if (!entry.isIntersecting) return;
-      setStageRequested(true);
-      preloadObserver.disconnect();
-    }, { rootMargin: '280px 0px', threshold: 0 });
+      preloadTimer = window.setTimeout(() => setStageRequested(true), 420);
+      loadObserver.disconnect();
+    }, { rootMargin: '0px', threshold: 0.01 });
     const visibilityObserver = new IntersectionObserver(([entry]) => {
       setStageVisible(entry.isIntersecting);
-      if (!entry.isIntersecting) setStageRendered(false);
     }, { threshold: 0.01 });
-
-    preloadObserver.observe(visual);
-    visibilityObserver.observe(visual);
+    loadObserver.observe(stage);
+    visibilityObserver.observe(stage);
     return () => {
-      preloadObserver.disconnect();
+      window.clearTimeout(preloadTimer);
+      loadObserver.disconnect();
       visibilityObserver.disconnect();
     };
-  }, [motionAllowed, stageApproved, webglAvailable]);
+  }, []);
 
   return (
-    <div className={`payload-poster${stageRendered ? ' has-webgl' : ''}`} ref={visualRef}>
-      <img className="payload-poster-image" src={poster.src} alt={poster.alt} loading="lazy" />
-      {stageRequested && stageApproved && (
-        <div className={`stage-canvas-layer${stageRendered ? ' is-ready' : ''}`} aria-hidden="true">
+    <div className={`launch-stage${stageRendered ? ' has-webgl' : ''}`} ref={visualRef} aria-hidden="true">
+      <picture className="launch-stage-picture">
+        <source media="(max-width: 640px)" srcSet={poster.src.replace(/\.webp$/, '-mobile.webp')} />
+        <img className="launch-stage-poster" src={poster.src} alt="" fetchpriority="high" />
+      </picture>
+      <div className={`stage-canvas-layer${stageRendered ? ' is-ready' : ''}`}>
+        {stageRequested && (
           <StageErrorBoundary fallback={null} onError={() => setStageRendered(false)}>
             <Suspense fallback={null}>
               <LazyProjectCanvas
-                modelUrl={modelUrl}
-                sectionRef={visualRef}
-                active={stageVisible && motionAllowed}
+                motionRef={motionRef}
+                active={stageVisible && documentVisible && !hasLowPowerProfile()}
                 onReady={() => setStageRendered(true)}
               />
             </Suspense>
           </StageErrorBoundary>
-        </div>
-      )}
-      <div className="poster-label"><span>{label}</span><strong>{status}</strong></div>
-      <span className="poster-coordinate">{coordinate}</span>
+        )}
+      </div>
+      <div className="launch-stage-vignette" />
     </div>
   );
 };

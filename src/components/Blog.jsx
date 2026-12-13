@@ -4,7 +4,6 @@ import { createClient } from '@supabase/supabase-js';
 import { routeContent } from '../data/site.js';
 import PageHeader from './PageHeader.jsx';
 import Reveal from './Reveal.jsx';
-import TelemetryDivider from './TelemetryDivider.jsx';
 
 const formatDate = (value) => {
   const date = new Date(value);
@@ -74,7 +73,7 @@ const Blog = () => {
           <input id="article-search" type="search" placeholder={routeContent.blog.searchPlaceholder} value={searchTerm} onChange={(event) => setSearchTerm(event.target.value)} />
           <span className="blog-record-count">{String(filteredArticles.length).padStart(2, '0')} {routeContent.blog.recordLabel}</span>
         </div>
-        <TelemetryDivider />
+        <div className="inner-rule" aria-hidden="true" />
 
         {loading && <p className="empty-state" role="status">{routeContent.blog.loading}</p>}
         {!loading && error && <p className="empty-state" role="status">{error}</p>}
@@ -83,12 +82,12 @@ const Blog = () => {
         {!loading && !error && filteredArticles.length > 0 && (
           <div className="article-grid">
             {filteredArticles.map((article, index) => (
-              <Reveal key={article.id || `${article.title}-${index}`} as="article" className="article-card" delay={Math.min(index % 4, 3) * 0.05}>
+              <Reveal as="article" key={article.id || `${article.title}-${index}`} className={`article-card${article.image ? ' has-image' : ''}`} delay={Math.min(index, 8) * 0.035}>
                 {article.image && <img className="article-image" src={article.image} alt="" loading="lazy" />}
                 <div className="article-meta"><span><CalendarDays size={13} aria-hidden="true" />{formatDate(article.created_at)}</span>{article.author && <span>{article.author}</span>}</div>
                 <h2>{article.title || routeContent.blog.untitled}</h2>
                 <p>{article.excerpt || String(article.content || '').replace(/!\[[^\]]*\]\([^)]+\)/g, '').slice(0, 190)}</p>
-                <button type="button" className="text-link" onClick={() => setSelectedArticle(article)}>{routeContent.blog.readAction} <span aria-hidden="true">↗</span></button>
+                <button type="button" className="text-link" onClick={() => setSelectedArticle(article)}>{routeContent.blog.readAction}</button>
               </Reveal>
             ))}
           </div>
@@ -99,7 +98,7 @@ const Blog = () => {
         <div className="article-modal-backdrop" role="presentation" onMouseDown={(event) => { if (event.target === event.currentTarget) setSelectedArticle(null); }}>
           <article className="article-modal" role="dialog" aria-modal="true" aria-labelledby="article-modal-title">
             <button className="modal-close" type="button" onClick={() => setSelectedArticle(null)} aria-label={routeContent.blog.closeAction}><X size={19} /></button>
-            <span className="section-index">{formatDate(selectedArticle.created_at)}</span>
+            <time className="article-date">{formatDate(selectedArticle.created_at)}</time>
             <h2 id="article-modal-title">{selectedArticle.title || routeContent.blog.untitled}</h2>
             <div className="article-content">{articleText(selectedArticle.content)}</div>
           </article>

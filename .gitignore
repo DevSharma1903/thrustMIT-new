@@ -27,3 +27,7 @@ dist-ssr
 *.sw?
 # Playwright CLI output (may contain credentials)
 .playwright-cli/
+
+artifacts/
+.taste-skill/
+.playwright-cli/

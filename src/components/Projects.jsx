@@ -1,49 +1,53 @@
-import React from 'react';
 import { ArrowUpRight } from 'lucide-react';
 import { archivedProjects, currentProject } from '../data/projects.js';
+import { projectDetailContent } from '../data/site.js';
+import PageHeader from './PageHeader.jsx';
 
 const Projects = ({ onNavigateToProject }) => (
-  <section id="projects" className="bg-[#07080B] px-5 py-24 text-[#F3F5F8]">
-    <div className="mx-auto max-w-7xl">
-      <p className="mb-4 font-mono text-xs uppercase tracking-[0.2em] text-blue-400">03 / Project archive</p>
-      <h2 className="mb-6 text-4xl font-bold tracking-tight sm:text-6xl">Projects</h2>
+  <div className="inner-page projects-index-page">
+    <PageHeader
+      title="Projects & archive"
+      description="The current-season project and rover slot, alongside records from previous seasons."
+      aside="CURRENT SEASON / PROJECT ARCHIVE"
+    />
 
-      <article className="mb-16 grid gap-8 border-y border-white/10 py-10 md:grid-cols-[1fr_auto] md:items-end">
-        <div>
-          <p className="mb-3 font-mono text-xs uppercase tracking-[0.16em] text-[#9AA3B2]">Current project</p>
-          <h3 className="mb-4 text-2xl font-semibold sm:text-3xl">{currentProject.displayStatus}</h3>
-          <p className="max-w-[65ch] leading-relaxed text-[#9AA3B2]">
-            The current-season project will be introduced here when its approved details are ready.
-          </p>
-        </div>
-        <p className="font-mono text-sm text-blue-300">
-          {currentProject.payload.displayName} payload / {currentProject.payload.displayStatus}
-        </p>
-      </article>
+    <section className="section-frame projects-current-record" aria-labelledby="current-project-heading">
+      <div>
+        <p className="projects-record-label">Current season</p>
+        <h2 id="current-project-heading">{currentProject.displayStatus}</h2>
+        <p>Approved project information will appear here after review.</p>
+      </div>
+      <div className="projects-payload-state">
+        <span>Payload</span>
+        <strong>{currentProject.payload.displayName}</strong>
+        <p>{currentProject.payload.displayStatus}</p>
+      </div>
+    </section>
 
-      <div className="grid gap-x-10 md:grid-cols-2">
+    <section className="section-frame projects-archive-section" aria-labelledby="past-projects-heading">
+      <div className="projects-archive-heading">
+        <h2 id="past-projects-heading">Past launches</h2>
+        <span>{archivedProjects.length} archived records</span>
+      </div>
+      <div className="projects-archive-list">
         {archivedProjects.map((project, index) => (
           <button
             key={project.id}
             type="button"
+            className="projects-archive-row"
             onClick={() => onNavigateToProject?.(project.id)}
-            className="group flex min-h-24 items-center justify-between border-b border-white/10 py-5 text-left focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-400"
           >
-            <span className="flex items-baseline gap-5">
-              <span className="font-mono text-xs tabular-nums text-[#636C7E]">{String(index + 1).padStart(2, '0')}</span>
-              <span>
-                <span className="block text-xl font-medium transition-colors group-hover:text-blue-300">{project.name}</span>
-                <span className="mt-1 block text-sm text-[#9AA3B2]">
-                  {project.seasonLabel || 'Archived project'} · details under review
-                </span>
-              </span>
+            <span className="projects-archive-index">{String(index + 1).padStart(2, '0')}</span>
+            <span className="projects-archive-name">
+              <strong>{project.name}</strong>
+              <span>{project.seasonLabel || 'Archived project'} · {projectDetailContent.imageStatus.replace(' / ', ' · ')}</span>
             </span>
-            <ArrowUpRight aria-hidden="true" className="text-[#636C7E] transition-colors group-hover:text-blue-300" size={20} />
+            <ArrowUpRight aria-hidden="true" size={20} />
           </button>
         ))}
       </div>
-    </div>
-  </section>
+    </section>
+  </div>
 );
 
 export default Projects;

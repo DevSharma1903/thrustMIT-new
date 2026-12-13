@@ -1,66 +1,61 @@
-import { useEffect, useRef, useState } from 'react';
-import { Menu, X } from 'lucide-react';
-import { shellContent, siteInfo, siteNavigation } from '../data/site.js';
+import { useEffect, useState } from 'react';
+import { siteInfo } from '../data/site.js';
+import SpringHover from './motion/SpringHover.jsx';
 
-const Header = ({ currentPage, onNavigate }) => {
-  const [menuOpen, setMenuOpen] = useState(false);
-  const menuToggleRef = useRef(null);
+const getManipalTime = (date) => {
+  const parts = new Intl.DateTimeFormat('en-IN', {
+    timeZone: 'Asia/Kolkata', hour: 'numeric', minute: '2-digit', hour12: true
+  }).formatToParts(date);
+  const hour = parts.find((part) => part.type === 'hour')?.value || '';
+  const minute = parts.find((part) => part.type === 'minute')?.value || '';
+  const period = parts.find((part) => part.type === 'dayPeriod')?.value?.toLowerCase() || '';
+  const calendar = new Intl.DateTimeFormat('en-IN', { timeZone: 'Asia/Kolkata', day: 'numeric', month: 'long', year: 'numeric' }).formatToParts(date);
+  const dayNumber = calendar.find((part) => part.type === 'day')?.value || '';
+  const month = calendar.find((part) => part.type === 'month')?.value || '';
+  const year = calendar.find((part) => part.type === 'year')?.value || '';
+  const day = `${dayNumber} ${month}, ${year}`;
+  return { time: `${hour}:${minute}${period}`, date: day };
+};
+
+const Header = ({ onNavigate, onOpenMenu, introReady }) => {
+  const [now, setNow] = useState(() => new Date());
+  const [visible, setVisible] = useState(false);
 
   useEffect(() => {
-    if (!menuOpen) return undefined;
-    const handleKeyDown = (event) => {
-      if (event.key !== 'Escape') return;
-      setMenuOpen(false);
-      menuToggleRef.current?.focus();
-    };
-    window.addEventListener('keydown', handleKeyDown);
-    return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [menuOpen]);
+    const timer = window.setInterval(() => setNow(new Date()), 1000);
+    return () => window.clearInterval(timer);
+  }, []);
 
+  useEffect(() => {
+    if (!introReady) return undefined;
+    const timer = window.setTimeout(() => setVisible(true), 150);
+    return () => window.clearTimeout(timer);
+  }, [introReady]);
+
+  const time = getManipalTime(now);
   const handleNavigate = (event, href) => {
     if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
     event.preventDefault();
-    setMenuOpen(false);
-    onNavigate?.(href);
+    onNavigate(href);
   };
 
   return (
-    <header className="site-header">
-      <a className="brand-lockup" href="/" onClick={(event) => handleNavigate(event, '/')} aria-label={`${siteInfo.name} home`}>
-        <span className="brand-mark" aria-hidden="true">{siteInfo.name.charAt(0).toUpperCase()}<span>+</span></span>
-        <span className="brand-wordmark">{siteInfo.name.slice(0, -3)}<span>{siteInfo.name.slice(-3)}</span></span>
-      </a>
+    <header className={`site-header${visible ? ' is-visible' : ''}`}>
+      <div className="header-inner page-shell">
+        <SpringHover as="a" className="brand-lockup" href="/" onClick={(event) => handleNavigate(event, '/')} aria-label={`${siteInfo.name} home`} lift={0} scale={1.04}>
+          <span className="brand-mark" aria-hidden="true" /><span className="brand-wordmark">{siteInfo.name}</span>
+        </SpringHover>
 
-      <button
-        ref={menuToggleRef}
-        className="menu-toggle"
-        type="button"
-        aria-label={menuOpen ? shellContent.closeMenuLabel : shellContent.openMenuLabel}
-        aria-expanded={menuOpen}
-        aria-controls="mobile-navigation"
-        onClick={() => setMenuOpen((open) => !open)}
-      >
-        {menuOpen ? <X size={21} /> : <Menu size={21} />}
-      </button>
-
-      <nav id="mobile-navigation" className={`site-nav${menuOpen ? ' is-open' : ''}`} aria-label={shellContent.mainNavigationLabel}>
-        {siteNavigation.map((item) => (
-          <a
-            key={item.label}
-            href={item.href}
-            onClick={(event) => handleNavigate(event, item.href)}
-            aria-current={item.page === currentPage && !item.href.includes('#') ? 'page' : undefined}
-            className="nav-link"
-          >
-            {item.label}<span aria-hidden="true" className="nav-mark">↗</span>
-          </a>
-        ))}
-        <a className="nav-contact" href="/#contact" onClick={(event) => handleNavigate(event, '/#contact')}>
-          {shellContent.contactAction} <span aria-hidden="true">↗</span>
-        </a>
-      </nav>
-
-      <span className="header-coordinate" aria-hidden="true">{siteInfo.locationLabel}</span>
+        <div className="header-actions">
+          <div className="time-chip" aria-label={`Manipal local time ${time.time}, ${time.date}, Indian Standard Time`}>
+            <span>Local time <i>IST</i></span>
+            <strong>{time.time}</strong><b aria-hidden="true">•</b><span className="time-date">{time.date}</span>
+          </div>
+          <button className="menu-toggle" type="button" onClick={onOpenMenu} aria-label="Open navigation">
+            <span className="menu-grid-icon" aria-hidden="true"><i /><i /><i /></span><span>Menu</span>
+          </button>
+        </div>
+      </div>
     </header>
   );
 };

@@ -2,6 +2,7 @@ import { defineConfig } from 'vite';
 import react from '@vitejs/plugin-react';
 import { routeSeo, sitemapPaths, staticSeoRoutes } from './src/data/seo.js';
 import { siteInfo } from './src/data/site.js';
+import { projectsIndexPath, projectsIndexSeo } from './src/projectArchiveRoute.js';
 
 const escapeHtml = (value) => String(value).replace(/[&<>"']/g, (character) => ({
   '&': '&amp;',
@@ -63,7 +64,8 @@ const staticSeoPlugin = () => ({
       .filter((asset) => asset.type === 'asset' && asset.fileName.endsWith('.css'))
       .map((asset) => asset.fileName);
 
-    for (const { path: routePath, metadata } of staticSeoRoutes) {
+    const publicRoutes = [...staticSeoRoutes, { path: projectsIndexPath, metadata: projectsIndexSeo }];
+    for (const { path: routePath, metadata } of publicRoutes) {
       if (routePath === '/') continue;
       const routeFile = `${routePath.slice(1)}/index.html`;
       this.emitFile({
@@ -79,7 +81,7 @@ const staticSeoPlugin = () => ({
       source: renderStaticRoute(routeSeo['/404'], entry.fileName, cssFiles)
     });
 
-    const sitemap = `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${sitemapPaths.map((path) => `  <url><loc>${escapeHtml(`${siteInfo.origin}${path === '/' ? '/' : path}`)}</loc></url>`).join('\n')}\n</urlset>`;
+    const sitemap = `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${[...sitemapPaths, projectsIndexPath].map((path) => `  <url><loc>${escapeHtml(`${siteInfo.origin}${path === '/' ? '/' : path}`)}</loc></url>`).join('\n')}\n</urlset>`;
     this.emitFile({ type: 'asset', fileName: 'sitemap.xml', source: sitemap });
     this.emitFile({
       type: 'asset',

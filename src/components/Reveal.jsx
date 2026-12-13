@@ -7,8 +7,6 @@ const Reveal = ({ as: Element = 'div', children, className = '', delay = 0, vari
   useEffect(() => {
     const element = elementRef.current;
     if (!element || !('IntersectionObserver' in window)) return undefined;
-    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return undefined;
-
     const context = gsap.context(() => {
       gsap.set(element, { autoAlpha: 0, y: variant === 'line' ? 16 : 22 });
 

@@ -40,11 +40,11 @@ const GalleryPage = () => {
     <div className="inner-page gallery-page">
       <PageHeader {...routeContent.gallery} aside={`${String(galleryItems.length).padStart(2, '0')} ${routeContent.gallery.asideSuffix}`} />
       <section className="section-frame inner-index-section" aria-label="Image archive">
+        <p className="profile-review-note">These records are from the existing public media collection; captions and event context are under review.</p>
         <div className="gallery-grid">
           {galleryItems.map((image, index) => (
-            <Reveal key={image.id} as="button" type="button" className={`gallery-card gallery-card-${(index % 5) + 1}`} onClick={() => { returnFocusRef.current = index; setActiveIndex(index); }} delay={Math.min(index % 5, 4) * 0.035} aria-label={`${routeContent.gallery.openImage} ${String(index + 1).padStart(2, '0')}`} data-gallery-card={index}>
+            <Reveal as="button" key={image.id} type="button" className={`gallery-card gallery-card-${(index % 8) + 1}`} delay={(index % 8) * 0.025} onClick={() => { returnFocusRef.current = index; setActiveIndex(index); }} aria-label={`${routeContent.gallery.openImage} ${String(index + 1).padStart(2, '0')}`} data-gallery-card={index}>
               <img src={image.src} alt="" loading="lazy" />
-              <span className="gallery-card-index">{routeContent.gallery.imageRecord} / {String(index + 1).padStart(2, '0')}</span>
             </Reveal>
           ))}
         </div>
@@ -57,7 +57,7 @@ const GalleryPage = () => {
             <button className="viewer-arrow viewer-prev" type="button" onClick={() => setActiveIndex((activeIndex - 1 + galleryItems.length) % galleryItems.length)} aria-label={routeContent.gallery.previousImage}><ArrowLeft size={19} /></button>
             <img src={activeImage.src} alt={`thrustMIT image archive, record ${String(activeIndex + 1).padStart(2, '0')}`} />
             <button className="viewer-arrow viewer-next" type="button" onClick={() => setActiveIndex((activeIndex + 1) % galleryItems.length)} aria-label={routeContent.gallery.nextImage}><ArrowRight size={19} /></button>
-            <p>{routeContent.gallery.imageRecord} ARCHIVE / {String(activeIndex + 1).padStart(2, '0')}</p>
+            <p>{routeContent.gallery.imageRecord} archive</p>
           </section>
         </div>
       )}

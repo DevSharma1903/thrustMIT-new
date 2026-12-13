@@ -1,18 +1,13 @@
-import Reveal from './Reveal.jsx';
+import KineticHeading from './KineticHeading.jsx';
 
-const PageHeader = ({ index, title, description, aside }) => (
+const PageHeader = ({ title, description, aside }) => (
   <header className="page-heading section-frame">
-    <Reveal variant="line">
-      <span className="section-index">{index}</span>
-    </Reveal>
     <div className="page-heading-grid">
-      <Reveal variant="line"><h1>{title}</h1></Reveal>
-      <Reveal delay={0.08}>
-        <div>
-          <p>{description}</p>
-          {aside && <span className="page-heading-aside">{aside}</span>}
-        </div>
-      </Reveal>
+      <KineticHeading>{title}</KineticHeading>
+      <div className="page-heading-copy">
+        <p>{description}</p>
+        {aside && <span className="page-heading-aside">{aside.replaceAll(' / ', ' · ')}</span>}
+      </div>
     </div>
   </header>
 );
