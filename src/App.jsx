@@ -17,7 +17,6 @@ import NavMenu from './components/NavMenu.jsx';
 import RequestModal from './components/RequestModal.jsx';
 import { getArchivedProject } from './data/projects.js';
 import { shellContent } from './data/site.js';
-import { applyAdaptiveGrid } from './components/motion/applyAdaptiveGrid.js';
 import { projectsIndexPath } from './projectArchiveRoute.js';
 
 const resolveRoute = (path) => {
@@ -43,10 +42,8 @@ const resolveRoute = (path) => {
 
 const App = () => {
   const [route, setRoute] = useState(() => resolveRoute(window.location.pathname));
-  const [homeCardRoute, setHomeCardRoute] = useState(null);
   const [selectedAlumniYear, setSelectedAlumniYear] = useState(null);
   const [pendingSection, setPendingSection] = useState(() => window.location.hash.slice(1));
-  const introReady = true;
   const [menuOpen, setMenuOpen] = useState(false);
   const [inquiryOpen, setInquiryOpen] = useState(false);
   const lenisRef = useRef(null);
@@ -71,44 +68,56 @@ const App = () => {
 
   useEffect(() => {
     window.scrollTo(0, 0);
-    applyAdaptiveGrid();
-    window.addEventListener('resize', applyAdaptiveGrid, { passive: true });
-    const lenis = new Lenis({
-      autoRaf: false,
-      anchors: true,
-      smoothWheel: true,
-      syncTouch: false,
-      wheelMultiplier: 1,
-      lerp: 0.16,
-      stopInertiaOnNavigate: true
-    });
-    lenisRef.current = lenis;
-    if (lockReasonsRef.current.size) lenis.stop();
-    const tick = (time) => {
-      lenis.raf(time);
-      rafRef.current = window.requestAnimationFrame(tick);
+    const lockReasons = lockReasonsRef.current;
+    const finePointer = window.matchMedia('(pointer: fine)');
+    const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+    let lenis;
+
+    const syncScrollMode = () => {
+      const shouldSmooth = finePointer.matches && !reducedMotion.matches;
+      if (shouldSmooth && !lenis) {
+        lenis = new Lenis({
+          autoRaf: false,
+          anchors: true,
+          smoothWheel: true,
+          syncTouch: false,
+          wheelMultiplier: 1,
+          lerp: 0.14,
+          stopInertiaOnNavigate: true
+        });
+        lenisRef.current = lenis;
+        if (lockReasonsRef.current.size) lenis.stop();
+        const tick = (time) => {
+          if (!lenis) return;
+          lenis.raf(time);
+          rafRef.current = window.requestAnimationFrame(tick);
+        };
+        rafRef.current = window.requestAnimationFrame(tick);
+      } else if (!shouldSmooth && lenis) {
+        window.cancelAnimationFrame(rafRef.current);
+        lenis.destroy();
+        lenis = null;
+        lenisRef.current = null;
+      }
     };
-    rafRef.current = window.requestAnimationFrame(tick);
+
+    syncScrollMode();
+    finePointer.addEventListener('change', syncScrollMode);
+    reducedMotion.addEventListener('change', syncScrollMode);
     return () => {
       window.cancelAnimationFrame(rafRef.current);
-      window.removeEventListener('resize', applyAdaptiveGrid);
-      lenis.destroy();
+      finePointer.removeEventListener('change', syncScrollMode);
+      reducedMotion.removeEventListener('change', syncScrollMode);
+      lenis?.destroy();
       lenisRef.current = null;
       document.documentElement.style.overflow = originalOverflowRef.current;
-      lockReasonsRef.current.clear();
+      lockReasons.clear();
     };
   }, []);
 
   useEffect(() => {
-    const handlePopState = (event) => {
-      const nextRoute = resolveRoute(window.location.pathname);
-      if (event.state?.thrustHomeCard) {
-        setRoute(resolveRoute('/'));
-        setHomeCardRoute(nextRoute);
-      } else {
-        setRoute(nextRoute);
-        setHomeCardRoute(null);
-      }
+    const handlePopState = () => {
+      setRoute(resolveRoute(window.location.pathname));
       setPendingSection(window.location.hash.slice(1));
       setSelectedAlumniYear(null);
       setMenuOpen(false);
@@ -121,8 +130,7 @@ const App = () => {
     if (!pendingSection) return;
     const section = document.getElementById(pendingSection);
     if (section) {
-      if (route.page === 'home' && pendingSection === 'projects') window.scrollTo({ top: section.offsetTop, behavior: 'instant' });
-      else if (lenisRef.current) lenisRef.current.scrollTo(section, { offset: -96 });
+      if (lenisRef.current) lenisRef.current.scrollTo(section, { offset: -88 });
       else section.scrollIntoView({ behavior: 'smooth', block: 'start' });
     }
     setPendingSection('');
@@ -139,7 +147,6 @@ const App = () => {
     if (options.alumniYear) setSelectedAlumniYear(options.alumniYear);
     else if (nextRoute.page !== 'alumni') setSelectedAlumniYear(null);
     window.history.pushState({}, '', `${target.pathname}${target.hash}`);
-    setHomeCardRoute(null);
     setRoute(nextRoute);
     setMenuOpen(false);
     setPendingSection(target.hash.slice(1));
@@ -149,45 +156,15 @@ const App = () => {
     }
   }, []);
 
-  const openHomeCardPage = useCallback((href) => {
-    const target = new URL(href, window.location.origin);
-    const nextRoute = resolveRoute(target.pathname);
-    if (nextRoute.page === 'not-found' || nextRoute.page === 'home') return;
-    window.history.pushState({ thrustHomeCard: true }, '', `${target.pathname}${target.hash}`);
-    setHomeCardRoute(nextRoute);
-  }, []);
-
-  const closeHomeCardPage = useCallback(() => {
-    if (window.history.state?.thrustHomeCard) window.history.back();
-    else setHomeCardRoute(null);
-  }, []);
-
   const openInquiry = useCallback(() => {
     setMenuOpen(false);
     setInquiryOpen(true);
   }, []);
   const closeInquiry = useCallback(() => setInquiryOpen(false), []);
 
-  const renderEmbeddedPage = (pageRoute) => {
-    if (!pageRoute) return null;
-    let page;
-    switch (pageRoute.page) {
-      case 'projects': page = <Projects onNavigateToProject={(projectId) => navigate(`/projects/${projectId}`)} />; break;
-      case 'team': page = <Team onNavigate={navigate} />; break;
-      case 'alumni': page = <Alumni initialYear={selectedAlumniYear} />; break;
-      case 'join': page = <JoinTeam onNavigate={navigate} onOpenInquiry={openInquiry} />; break;
-      case 'blog': page = <Blog />; break;
-      case 'gallery': page = <GalleryPage />; break;
-      case 'project-detail': page = <ProjectDetail projectId={pageRoute.projectId} onNavigate={navigate} />; break;
-      case 'wiki': page = <ComingSoon onNavigate={navigate} />; break;
-      default: page = <NotFoundPage onNavigate={navigate} />;
-    }
-    return <>{page}<Footer onNavigate={navigate} onOpenInquiry={openInquiry} /></>;
-  };
-
   const renderPage = () => {
     switch (route.page) {
-      case 'home': return <HomePage onNavigate={navigate} onOpenInquiry={openInquiry} onOpenCardPage={openHomeCardPage} onCloseCardPage={closeHomeCardPage} embeddedPage={renderEmbeddedPage(homeCardRoute)} embeddedPagePath={homeCardRoute?.path} introReady={introReady} />;
+      case 'home': return <HomePage onNavigate={navigate} onOpenInquiry={openInquiry} />;
       case 'projects': return <Projects onNavigateToProject={(projectId) => navigate(`/projects/${projectId}`)} />;
       case 'team': return <Team onNavigate={navigate} />;
       case 'alumni': return <Alumni initialYear={selectedAlumniYear} />;
@@ -202,9 +179,14 @@ const App = () => {
 
   return (
     <div className="app-shell">
-      <SeoHead path={homeCardRoute?.path || route.path} />
+      <SeoHead path={route.path} />
       <a className="skip-link" href="#main-content">{shellContent.skipToContent}</a>
-      <Header currentPage={route.page} onNavigate={navigate} onOpenMenu={() => setMenuOpen(true)} introReady={introReady} />
+      <Header
+        currentPage={route.page}
+        onNavigate={navigate}
+        onOpenMenu={() => setMenuOpen(true)}
+        onOpenInquiry={openInquiry}
+      />
       <main id="main-content" className="site-main" tabIndex="-1">{renderPage()}</main>
       <Footer onNavigate={navigate} onOpenInquiry={openInquiry} />
       <NavMenu open={menuOpen} onClose={() => setMenuOpen(false)} onNavigate={navigate} onOpenInquiry={openInquiry} />

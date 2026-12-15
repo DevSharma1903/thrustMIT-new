@@ -4,6 +4,8 @@ import { galleryItems } from '../data/media.js';
 import { routeContent } from '../data/site.js';
 import PageHeader from './PageHeader.jsx';
 import Reveal from './Reveal.jsx';
+import VideoGallery from './VideoGallery.jsx';
+import { videoGalleryItems } from './videoGalleryData.js';
 
 const GalleryPage = () => {
   const [activeIndex, setActiveIndex] = useState(null);
@@ -38,8 +40,14 @@ const GalleryPage = () => {
 
   return (
     <div className="inner-page gallery-page">
-      <PageHeader {...routeContent.gallery} aside={`${String(galleryItems.length).padStart(2, '0')} ${routeContent.gallery.asideSuffix}`} />
-      <section className="section-frame inner-index-section" aria-label="Image archive">
+      <PageHeader {...routeContent.gallery} aside={`${String(videoGalleryItems.length).padStart(2, '0')} VIDEO / ${String(galleryItems.length).padStart(2, '0')} IMAGE RECORDS`} />
+      <nav className="video-gallery-switcher" aria-label="Gallery sections">
+        <a href="#videos">Video gallery</a>
+        <a href="#images">Image archive</a>
+      </nav>
+      <VideoGallery id="videos" title="Video gallery" eyebrow="TEAM MEDIA / MOVING IMAGE" />
+      <section className="section-frame inner-index-section" id="images" aria-label="Image archive">
+        <h2 className="gallery-image-heading">Image archive</h2>
         <p className="profile-review-note">These records are from the existing public media collection; captions and event context are under review.</p>
         <div className="gallery-grid">
           {galleryItems.map((image, index) => (

@@ -5,13 +5,16 @@ import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import { DRACOLoader } from 'three/examples/jsm/loaders/DRACOLoader.js';
 import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
 
-const CAMERA_DISTANCE = 8;
-const CAMERA_FOV = 37;
+const CAMERA_DISTANCE = 7.4;
+const CAMERA_FOV = 36;
+const ORIGINAL_ROCKET_HEIGHT = (3.01 + 2.51) * 1.2;
+const VAYUVEGA_SCALE = 2.15;
+const ROCKET_SPAN_X = ORIGINAL_ROCKET_HEIGHT * VAYUVEGA_SCALE;
 
 const clamp01 = (value) => Math.max(0, Math.min(1, value));
 const smoothStep = (value) => value * value * (3 - 2 * value);
 
-const installAerospaceShader = (material, edgeStrength, xray = null, revealInside = false) => {
+const installAerospaceShader = (material, edgeStrength, xray = null) => {
   material.onBeforeCompile = (shader) => {
     shader.uniforms.uCoolRim = { value: new THREE.Color('#9EC5FF') };
     shader.uniforms.uWarmRim = { value: new THREE.Color('#E06D2B') };
@@ -20,6 +23,7 @@ const installAerospaceShader = (material, edgeStrength, xray = null, revealInsid
       shader.uniforms.uXrayMask = { value: xray.texture };
       shader.uniforms.uXrayResolution = { value: xray.resolution };
       shader.uniforms.uXrayTime = xray.time;
+      shader.uniforms.uShellMode = { value: xray.shellMode };
     }
     shader.vertexShader = shader.vertexShader.replace(
       '#include <common>',
@@ -30,7 +34,7 @@ const installAerospaceShader = (material, edgeStrength, xray = null, revealInsid
     );
     shader.fragmentShader = shader.fragmentShader.replace(
       '#include <common>',
-      `#include <common>\nvarying vec3 vAerospacePosition;\nuniform vec3 uCoolRim;\nuniform vec3 uWarmRim;\nuniform float uRimStrength;${xray ? '\nuniform sampler2D uXrayMask;\nuniform vec2 uXrayResolution;\nuniform float uXrayTime;' : ''}`
+      `#include <common>\nvarying vec3 vAerospacePosition;\nuniform vec3 uCoolRim;\nuniform vec3 uWarmRim;\nuniform float uRimStrength;${xray ? '\nuniform sampler2D uXrayMask;\nuniform vec2 uXrayResolution;\nuniform float uXrayTime;\nuniform float uShellMode;' : ''}`
     ).replace(
       '#include <roughnessmap_fragment>',
       `#include <roughnessmap_fragment>
@@ -52,11 +56,17 @@ const installAerospaceShader = (material, edgeStrength, xray = null, revealInsid
        liquidFlow += vec2(eddy, cos(eddy + uXrayTime * 0.8) * 0.72);
        vec2 warpedXrayUv = clamp(xrayUv + liquidFlow * 0.0058, vec2(0.001), vec2(0.999));
        float xrayBrush = texture2D(uXrayMask, warpedXrayUv).a;
-       diffuseColor.a *= ${revealInside ? 'xrayBrush' : '(1.0 - xrayBrush)'};` : ''}
+       if (uShellMode < 0.5) {
+         diffuseColor.a *= (1.0 - xrayBrush);
+       } else if (uShellMode < 1.5) {
+         diffuseColor.a *= 0.14;
+       } else {
+         diffuseColor.a *= 1.0;
+       }` : ''}
        #include <opaque_fragment>`
     );
   };
-  material.customProgramCacheKey = () => `thrustmit-aerospace-fresnel-v2-${xray ? revealInside ? 'xray-inner' : 'xray-shell' : 'solid'}`;
+  material.customProgramCacheKey = () => `thrustmit-aerospace-fresnel-v4-${xray ? 'outer' : 'inner'}`;
   return material;
 };
 
@@ -84,7 +94,7 @@ const BACKDROP_FRAGMENT = `
     float hazeA = exp(-dot((p - vec2(0.25, 0.2)) * vec2(1.5, 2.1), (p - vec2(0.25, 0.2)) * vec2(1.5, 2.1)) * 10.0);
     float hazeB = exp(-dot((p + vec2(0.34, 0.1)) * vec2(1.2, 1.7), (p + vec2(0.34, 0.1)) * vec2(1.2, 1.7)) * 12.0);
     float grain = noise(vUv * vec2(720.0, 420.0) + uTime * 0.025) - 0.5;
-    vec3 color = vec3(0.018, 0.022, 0.031);
+    vec3 color = vec3(0.022, 0.025, 0.034);
     color += vec3(0.045, 0.059, 0.08) * hazeA;
     color += vec3(0.095, 0.034, 0.016) * hazeB * 0.56;
     color += grain * 0.008;
@@ -100,7 +110,6 @@ function Backdrop({ motionRef }) {
     depthWrite: false,
     depthTest: false
   }), []);
-  const mesh = useRef(null);
 
   useFrame((state) => {
     material.uniforms.uTime.value = motionRef.current.reducedMotion ? 0 : state.clock.elapsedTime;
@@ -108,8 +117,8 @@ function Backdrop({ motionRef }) {
   useEffect(() => () => material.dispose(), [material]);
 
   return (
-    <mesh ref={mesh} position={[0, 0, -24]} renderOrder={-10} frustumCulled={false}>
-      <planeGeometry args={[70, 42]} />
+    <mesh position={[0, 0, -24]} renderOrder={-10} frustumCulled={false}>
+      <planeGeometry args={[90, 50]} />
       <primitive object={material} attach="material" />
     </mesh>
   );
@@ -128,7 +137,7 @@ function DustField({ motionRef }) {
       varying float vAlpha;
       void main() {
         vec3 p = position;
-        p.y += mod(uTime * 0.075 + position.x * 0.31 + position.z * 0.14, 12.0) - 6.0;
+        p.x += mod(uTime * 0.11 + position.y * 0.41 + position.z * 0.18, 22.0) - 11.0;
         vec4 mvPosition = modelViewMatrix * vec4(p, 1.0);
         gl_Position = projectionMatrix * mvPosition;
         gl_PointSize = clamp(aSize * uDpr * (24.0 / max(1.0, -mvPosition.z)), 0.7, 2.7);
@@ -154,8 +163,8 @@ function DustField({ motionRef }) {
       return (seed - 1) / 2147483646;
     };
     for (let index = 0; index < count; index += 1) {
-      positions[index * 3] = (random() - 0.5) * 12;
-      positions[index * 3 + 1] = (random() - 0.5) * 12;
+      positions[index * 3] = (random() - 0.5) * 22;
+      positions[index * 3 + 1] = (random() - 0.5) * 9;
       positions[index * 3 + 2] = -2.8 - random() * 8;
       sizes[index] = 0.7 + random() * 1.8;
     }
@@ -184,8 +193,6 @@ function drawLiquidPool(context, x, y, radius, alpha, angle, stretch, phase, see
   context.rotate(angle);
   context.scale(stretch, 1);
 
-  // A low-frequency, slowly changing contour gives the reveal a fluid edge
-  // without putting distortion on the image underneath it.
   const points = 36;
   const contour = [];
   for (let index = 0; index < points; index += 1) {
@@ -221,13 +228,13 @@ function drawLiquidPool(context, x, y, radius, alpha, angle, stretch, phase, see
 }
 
 function paintBrushStroke(context, previous, point, dpr, phase) {
-  const radius = 72 * dpr;
+  const radius = 74 * dpr;
   const px = point.x * dpr;
   const py = point.y * dpr;
   if (!previous) {
-    drawLiquidPool(context, px, py, radius * 0.82, 0.82, phase, 1.04, phase, 0.3);
-    drawLiquidPool(context, px - radius * 0.32, py + radius * 0.16, radius * 0.37, 0.56, phase - 0.5, 0.82, phase, 1.8);
-    drawLiquidPool(context, px + radius * 0.26, py - radius * 0.28, radius * 0.28, 0.48, phase + 0.8, 1.14, phase, 2.7);
+    drawLiquidPool(context, px, py, radius * 0.82, 0.85, phase, 1.04, phase, 0.3);
+    drawLiquidPool(context, px - radius * 0.32, py + radius * 0.16, radius * 0.37, 0.58, phase - 0.5, 0.82, phase, 1.8);
+    drawLiquidPool(context, px + radius * 0.26, py - radius * 0.28, radius * 0.28, 0.5, phase + 0.8, 1.14, phase, 2.7);
     return;
   }
 
@@ -240,7 +247,6 @@ function paintBrushStroke(context, previous, point, dpr, phase) {
   const steps = Math.max(1, Math.min(60, Math.ceil(distance / 9)));
   const velocityStretch = 1 + Math.min(distance / 26, 1.15);
 
-  // Lay down one soft, curved fluid wake, then add smaller eddies along its edge.
   context.save();
   context.globalCompositeOperation = 'source-over';
   context.globalAlpha = 0.58;
@@ -274,8 +280,8 @@ function paintBrushStroke(context, previous, point, dpr, phase) {
   }
 }
 
-function XRayBrushMask({ motionRef, xray }) {
-  const maskState = useRef({ canvas: null, context: null, flowCanvas: null, flowContext: null, dpr: 1, previous: null, idleFrames: 0, leaving: false, phase: 0 });
+function XRayBrushMask({ motionRef, xray, viewMode }) {
+  const maskState = useRef({ canvas: null, context: null, flowCanvas: null, flowContext: null, dpr: 1, previous: null, idleFrames: 0, leaving: false, phase: 0, lastFlowTime: 0 });
   const { gl } = useThree();
 
   useEffect(() => {
@@ -288,10 +294,10 @@ function XRayBrushMask({ motionRef, xray }) {
     state.flowContext = flowCanvas.getContext('2d');
 
     const resize = () => {
-      // The brush has a soft edge, so a CSS-pixel mask is enough even on Retina displays.
+      const rect = gl.domElement.getBoundingClientRect();
       const dpr = 1;
-      const width = Math.max(1, Math.round(window.innerWidth * dpr));
-      const height = Math.max(1, Math.round(window.innerHeight * dpr));
+      const width = Math.max(1, Math.round(rect.width * dpr));
+      const height = Math.max(1, Math.round(rect.height * dpr));
       if (canvas.width === width && canvas.height === height) return;
       canvas.width = width;
       canvas.height = height;
@@ -305,8 +311,12 @@ function XRayBrushMask({ motionRef, xray }) {
 
     resize();
     window.addEventListener('resize', resize, { passive: true });
+    const resizeObserver = 'ResizeObserver' in window ? new ResizeObserver(resize) : null;
+    resizeObserver?.observe(gl.domElement);
+
     return () => {
       window.removeEventListener('resize', resize);
+      resizeObserver?.disconnect();
       state.canvas = null;
       state.context = null;
       state.flowCanvas = null;
@@ -322,10 +332,13 @@ function XRayBrushMask({ motionRef, xray }) {
     if (xray.resolution.x !== gl.domElement.width || xray.resolution.y !== gl.domElement.height) {
       xray.resolution.set(gl.domElement.width, gl.domElement.height);
     }
+
+    xray.shellMode.value = viewMode === 'internal' ? 1 : viewMode === 'exterior' ? 2 : 0;
+
     const motion = motionRef.current;
     let changed = false;
-    if (motion.pointerActive) {
-      const point = { x: motion.pointerScreenX, y: motion.pointerScreenY };
+    if (viewMode === 'cutaway' && motion.pointerActive) {
+      const point = { x: motion.localX, y: motion.localY };
       const distance = brush.previous ? Math.hypot(point.x - brush.previous.x, point.y - brush.previous.y) : Infinity;
       if (distance > 0.7) {
         paintBrushStroke(brush.context, brush.previous, point, brush.dpr, brush.phase);
@@ -341,8 +354,7 @@ function XRayBrushMask({ motionRef, xray }) {
     }
 
     if (brush.idleFrames > 0) {
-      // Updating the full-screen canvas texture at 30 fps avoids repeated GPU uploads.
-      if (state.clock.elapsedTime - (brush.lastFlowTime || 0) < 1 / 30) return;
+      if (state.clock.elapsedTime - brush.lastFlowTime < 1 / 30) return;
       brush.lastFlowTime = state.clock.elapsedTime;
       brush.phase += 0.045;
       const driftX = Math.sin(brush.phase) * 1.1 * brush.dpr;
@@ -366,16 +378,6 @@ function XRayBrushMask({ motionRef, xray }) {
 
   return null;
 }
-
-const ORIGINAL_ROCKET_HEIGHT = (3.01 + 2.51) * 1.2;
-const ORIGINAL_ROCKET_PIVOT_Y = 0.25 * 1.2;
-// Adjust this multiplier to test Vayuvega's overall size; the camera scan adapts to it.
-const VAYUVEGA_SCALE = 2.3;
-const CAMERA_HALF_VIEW_HEIGHT = CAMERA_DISTANCE * Math.tan(THREE.MathUtils.degToRad(CAMERA_FOV * 0.5));
-const MODEL_HALF_HEIGHT = ORIGINAL_ROCKET_HEIGHT * VAYUVEGA_SCALE * 0.5;
-const CAMERA_SCAN_MARGIN = 0.45;
-const CAMERA_START_Y = ORIGINAL_ROCKET_PIVOT_Y + MODEL_HALF_HEIGHT - CAMERA_HALF_VIEW_HEIGHT + CAMERA_SCAN_MARGIN;
-const CAMERA_END_Y = ORIGINAL_ROCKET_PIVOT_Y - MODEL_HALF_HEIGHT + CAMERA_HALF_VIEW_HEIGHT - CAMERA_SCAN_MARGIN;
 
 const createSoftbox = (environment, color, position, width, height) => {
   const panel = new THREE.Mesh(
@@ -530,15 +532,16 @@ function VayuvegaModel({ url, xray, onStatus }) {
         if (!Number.isFinite(size.y) || size.y <= 0) throw new Error('Vayuvega GLB has no usable vertical bounds.');
 
         const normalizationScale = (ORIGINAL_ROCKET_HEIGHT / size.y) * VAYUVEGA_SCALE;
+        const centered = new THREE.Group();
+        model.position.set(-center.x, -center.y, -center.z);
+        centered.add(model);
+        // Orient horizontally: nosecone points right (+X), fins and motor at tail (-X).
+        centered.rotation.z = -Math.PI / 2;
+
         modelPivot = new THREE.Group();
-        modelPivot.name = 'vayuvega-normalized-pivot';
+        modelPivot.name = 'vayuvega-horizontal-scan-pivot';
         modelPivot.scale.setScalar(normalizationScale);
-        modelPivot.position.set(
-          -center.x * normalizationScale,
-          ORIGINAL_ROCKET_PIVOT_Y - center.y * normalizationScale,
-          -center.z * normalizationScale
-        );
-        modelPivot.add(model);
+        modelPivot.add(centered);
 
         let foundOuterShell = false;
         let foundInnerAssembly = false;
@@ -559,10 +562,8 @@ function VayuvegaModel({ url, xray, onStatus }) {
             hasInnerNodeName ||= ancestorName.includes('internal_assembly') || ancestorName.includes('inner_airframe');
             ancestor = ancestor.parent;
           }
-          const isOuterShell = hasOuterNodeName
-            || materialNames.some((name) => name === 'carbon_airframe');
-          const isInnerAssembly = hasInnerNodeName
-            || materialNames.some((name) => name === 'internal_hardware');
+          const isOuterShell = hasOuterNodeName || materialNames.some((name) => name === 'carbon_airframe');
+          const isInnerAssembly = hasInnerNodeName || materialNames.some((name) => name === 'internal_hardware');
           foundOuterShell ||= isOuterShell;
           foundInnerAssembly ||= isInnerAssembly;
           node.renderOrder = isOuterShell ? 2 : 1;
@@ -606,7 +607,7 @@ function VayuvegaModel({ url, xray, onStatus }) {
         });
 
         if (!foundOuterShell || !foundInnerAssembly) {
-          throw new Error(`Vayuvega GLB is missing its expected airframe layers (outer: ${foundOuterShell}, inner: ${foundInnerAssembly}).`);
+          throw new Error(`Vayuvega GLB is missing expected airframe layers (outer: ${foundOuterShell}, inner: ${foundInnerAssembly}).`);
         }
         if (disposed) {
           disposeModel();
@@ -640,25 +641,35 @@ function VayuvegaModel({ url, xray, onStatus }) {
 function RocketSculpture({ motionRef, xray, modelUrl, onModelStatus }) {
   const bodyRef = useRef(null);
   const { camera } = useThree();
-  const scratchTarget = useMemo(() => new THREE.Vector3(0, CAMERA_START_Y, 0), []);
+  const scratchTarget = useMemo(() => new THREE.Vector3(ROCKET_SPAN_X * 0.25, 0, 0), []);
   const cameraGoal = useMemo(() => new THREE.Vector3(), []);
   const targetGoal = useMemo(() => new THREE.Vector3(), []);
 
-  useFrame((state, delta) => {
+  useFrame((_, delta) => {
     const motion = motionRef.current;
     const progress = motion.reducedMotion ? 0 : clamp01(motion.scroll || 0);
     const scanProgress = smoothStep(progress);
-    const cameraY = THREE.MathUtils.lerp(CAMERA_START_Y, CAMERA_END_Y, scanProgress);
-    cameraGoal.set(0, cameraY, CAMERA_DISTANCE);
-    targetGoal.set(0, cameraY, 0);
+    const vFovHalfTan = Math.tan(THREE.MathUtils.degToRad(CAMERA_FOV * 0.5));
+    const camZ = CAMERA_DISTANCE * Math.max(1, 1.08 / Math.max(camera.aspect, 0.55));
+    const halfViewWidth = camZ * vFovHalfTan * camera.aspect;
+    const margin = Math.min(halfViewWidth * 0.68, ROCKET_SPAN_X * 0.34);
+    const startX = ROCKET_SPAN_X * 0.5 - margin;
+    const endX = -ROCKET_SPAN_X * 0.5 + margin;
+    const cameraX = THREE.MathUtils.lerp(startX, endX, scanProgress);
+
+    const parallaxY = motion.pointerActive && !motion.reducedMotion ? -motion.ny * 0.28 : 0;
+    const parallaxX = motion.pointerActive && !motion.reducedMotion ? motion.nx * 0.28 : 0;
+    cameraGoal.set(cameraX + parallaxX, parallaxY, camZ);
+    targetGoal.set(cameraX, 0, 0);
+
     const damping = 1 - Math.exp(-8 * Math.max(0.001, delta));
     camera.position.lerp(cameraGoal, damping);
     scratchTarget.lerp(targetGoal, damping);
     camera.lookAt(scratchTarget);
 
     if (bodyRef.current) {
-      bodyRef.current.rotation.y = 0.18 + progress * Math.PI * 2;
-      bodyRef.current.rotation.x = 0;
+      bodyRef.current.rotation.x = 0.18 + progress * Math.PI * 2;
+      bodyRef.current.rotation.y = THREE.MathUtils.lerp(bodyRef.current.rotation.y, motion.pointerActive ? motion.nx * 0.05 : 0, damping);
     }
   });
 
@@ -669,8 +680,9 @@ function RocketSculpture({ motionRef, xray, modelUrl, onModelStatus }) {
   );
 }
 
-function StageScene({ motionRef, modelUrl, onModelStatus }) {
+function StageScene({ motionRef, viewMode, modelUrl, onModelStatus }) {
   const { gl, scene } = useThree();
+
   useEffect(() => {
     const environment = new RoomEnvironment();
     createSoftbox(environment, '#9EC5FF', [-8, 5, 5], 2.1, 7.2);
@@ -703,8 +715,14 @@ function StageScene({ motionRef, modelUrl, onModelStatus }) {
     texture.minFilter = THREE.LinearFilter;
     texture.magFilter = THREE.LinearFilter;
     texture.generateMipmaps = false;
-    return { texture, resolution: new THREE.Vector2(1, 1), time: { value: 0 } };
+    return {
+      texture,
+      resolution: new THREE.Vector2(1, 1),
+      time: { value: 0 },
+      shellMode: { value: 0 }
+    };
   }, []);
+
   useFrame((state) => {
     xray.time.value = state.clock.elapsedTime;
   });
@@ -712,32 +730,24 @@ function StageScene({ motionRef, modelUrl, onModelStatus }) {
 
   return (
     <>
-      <color attach="background" args={['#06070A']} />
+      <color attach="background" args={['#08090c']} />
       <Backdrop motionRef={motionRef} />
       <ambientLight intensity={0.2} color="#9BA9C0" />
       <directionalLight position={[-4.5, 5.5, 5]} intensity={2.2} color="#E8C5A7" />
       <directionalLight position={[4.5, 1.8, -4]} intensity={3.1} color="#9EC5FF" />
       <pointLight position={[2.8, -2.1, 3.8]} intensity={9} distance={8} color="#E06D2B" />
-      <XRayBrushMask motionRef={motionRef} xray={xray} />
+      <XRayBrushMask motionRef={motionRef} xray={xray} viewMode={viewMode} />
       <DustField motionRef={motionRef} />
       <RocketSculpture motionRef={motionRef} xray={xray} modelUrl={modelUrl} onModelStatus={onModelStatus} />
     </>
   );
 }
 
-const STAGE_STYLE = {
-  position: 'fixed',
-  inset: 0,
-  zIndex: 0,
-  width: '100vw',
-  height: '100vh',
-  pointerEvents: 'none'
-};
-
 const DESKTOP_MODEL_URL = '/models/Vayuvega.glb';
 const MOBILE_MODEL_URL = '/models/Vayuvega-mobile.glb';
 
-const CurrentProjectCanvas = ({ motionRef, active = true, onCreated, onReady }) => {
+const CurrentProjectCanvas = ({ motionRef, active = true, viewMode = 'cutaway', onCreated, onReady }) => {
+  const containerRef = useRef(null);
   const [modelUrl, setModelUrl] = useState(() => (
     typeof window !== 'undefined' && window.innerWidth <= 760 ? MOBILE_MODEL_URL : DESKTOP_MODEL_URL
   ));
@@ -755,21 +765,44 @@ const CurrentProjectCanvas = ({ motionRef, active = true, onCreated, onReady }) 
     setModelState({ url: modelUrl, status });
     if (status === 'ready' || status === 'error') onReady?.(status);
   }, [modelUrl, onReady]);
+
   const modelReady = modelState.url === modelUrl && modelState.status === 'ready';
 
+  const handlePointerMove = (event) => {
+    const el = containerRef.current;
+    if (!el || !motionRef?.current) return;
+    const rect = el.getBoundingClientRect();
+    const localX = event.clientX - rect.left;
+    const localY = event.clientY - rect.top;
+    motionRef.current.localX = localX;
+    motionRef.current.localY = localY;
+    motionRef.current.nx = Math.max(-1, Math.min(1, (localX / Math.max(rect.width, 1) - 0.5) * 2));
+    motionRef.current.ny = Math.max(-1, Math.min(1, (localY / Math.max(rect.height, 1) - 0.5) * 2));
+    motionRef.current.pointerActive = !motionRef.current.reducedMotion;
+  };
+
   return (
-    <Canvas
-      dpr={[1, typeof window !== 'undefined' && window.innerWidth <= 760 ? 1 : 1.5]}
-      camera={{ position: [0, CAMERA_START_Y, CAMERA_DISTANCE], fov: CAMERA_FOV, near: 0.1, far: 80 }}
-      gl={{ alpha: false, antialias: true, powerPreference: 'low-power', preserveDrawingBuffer: false }}
-      frameloop={active ? 'always' : 'never'}
-      onCreated={() => onCreated?.()}
-      fallback={null}
-      style={{ ...STAGE_STYLE, opacity: modelReady ? 1 : 0, transition: 'opacity 420ms ease' }}
-      aria-hidden="true"
+    <div
+      ref={containerRef}
+      className="cad-canvas-wrap"
+      onPointerMove={handlePointerMove}
+      onPointerLeave={() => {
+        if (motionRef?.current) motionRef.current.pointerActive = false;
+      }}
     >
-      <StageScene motionRef={motionRef} modelUrl={modelUrl} onModelStatus={onModelStatus} />
-    </Canvas>
+      <Canvas
+        dpr={[1, typeof window !== 'undefined' && window.innerWidth <= 760 ? 1 : 1.5]}
+        camera={{ position: [ROCKET_SPAN_X * 0.25, 0, CAMERA_DISTANCE], fov: CAMERA_FOV, near: 0.1, far: 80 }}
+        gl={{ alpha: false, antialias: true, powerPreference: 'low-power', preserveDrawingBuffer: false }}
+        frameloop={active ? 'always' : 'never'}
+        onCreated={() => onCreated?.()}
+        fallback={null}
+        style={{ width: '100%', height: '100%', display: 'block', opacity: modelReady ? 1 : 0, transition: 'opacity 420ms ease' }}
+        aria-hidden="true"
+      >
+        <StageScene motionRef={motionRef} viewMode={viewMode} modelUrl={modelUrl} onModelStatus={onModelStatus} />
+      </Canvas>
+    </div>
   );
 };
 

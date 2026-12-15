@@ -31,3 +31,5 @@ dist-ssr
 artifacts/
 .taste-skill/
 .playwright-cli/
+
+srs.md
