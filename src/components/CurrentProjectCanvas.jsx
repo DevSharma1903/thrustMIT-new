@@ -276,6 +276,7 @@ function paintBrushStroke(context, previous, point, dpr, phase) {
 
 function XRayBrushMask({ motionRef, xray }) {
   const maskState = useRef({ canvas: null, context: null, flowCanvas: null, flowContext: null, dpr: 1, previous: null, idleFrames: 0, leaving: false, phase: 0 });
+  const { gl } = useThree();
 
   useEffect(() => {
     const state = maskState.current;
@@ -287,7 +288,8 @@ function XRayBrushMask({ motionRef, xray }) {
     state.flowContext = flowCanvas.getContext('2d');
 
     const resize = () => {
-      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      // The brush has a soft edge, so a CSS-pixel mask is enough even on Retina displays.
+      const dpr = 1;
       const width = Math.max(1, Math.round(window.innerWidth * dpr));
       const height = Math.max(1, Math.round(window.innerHeight * dpr));
       if (canvas.width === width && canvas.height === height) return;
@@ -297,7 +299,7 @@ function XRayBrushMask({ motionRef, xray }) {
       flowCanvas.height = height;
       state.dpr = dpr;
       state.previous = null;
-      xray.resolution.set(width, height);
+      gl.getDrawingBufferSize(xray.resolution);
       xray.texture.needsUpdate = true;
     };
 
@@ -312,11 +314,14 @@ function XRayBrushMask({ motionRef, xray }) {
       state.previous = null;
       state.idleFrames = 0;
     };
-  }, [xray]);
+  }, [gl, xray]);
 
   useFrame((state) => {
     const brush = maskState.current;
     if (!brush.context || !brush.flowContext) return;
+    if (xray.resolution.x !== gl.domElement.width || xray.resolution.y !== gl.domElement.height) {
+      xray.resolution.set(gl.domElement.width, gl.domElement.height);
+    }
     const motion = motionRef.current;
     let changed = false;
     if (motion.pointerActive) {
@@ -336,6 +341,9 @@ function XRayBrushMask({ motionRef, xray }) {
     }
 
     if (brush.idleFrames > 0) {
+      // Updating the full-screen canvas texture at 30 fps avoids repeated GPU uploads.
+      if (state.clock.elapsedTime - (brush.lastFlowTime || 0) < 1 / 30) return;
+      brush.lastFlowTime = state.clock.elapsedTime;
       brush.phase += 0.045;
       const driftX = Math.sin(brush.phase) * 1.1 * brush.dpr;
       const driftY = Math.cos(brush.phase * 0.83) * 0.78 * brush.dpr;
@@ -349,7 +357,7 @@ function XRayBrushMask({ motionRef, xray }) {
       brush.context.fillRect(0, 0, brush.canvas.width, brush.canvas.height);
       brush.context.globalAlpha = 1;
       brush.context.globalCompositeOperation = 'source-over';
-      brush.idleFrames -= 1;
+      brush.idleFrames -= 2;
       changed = true;
     }
 
@@ -643,7 +651,7 @@ function RocketSculpture({ motionRef, xray, modelUrl, onModelStatus }) {
     const cameraY = THREE.MathUtils.lerp(CAMERA_START_Y, CAMERA_END_Y, scanProgress);
     cameraGoal.set(0, cameraY, CAMERA_DISTANCE);
     targetGoal.set(0, cameraY, 0);
-    const damping = 1 - Math.exp(-5.8 * Math.max(0.001, delta));
+    const damping = 1 - Math.exp(-8 * Math.max(0.001, delta));
     camera.position.lerp(cameraGoal, damping);
     scratchTarget.lerp(targetGoal, damping);
     camera.lookAt(scratchTarget);
@@ -751,14 +759,11 @@ const CurrentProjectCanvas = ({ motionRef, active = true, onCreated, onReady }) 
 
   return (
     <Canvas
-      dpr={[1, 2]}
+      dpr={[1, typeof window !== 'undefined' && window.innerWidth <= 760 ? 1 : 1.5]}
       camera={{ position: [0, CAMERA_START_Y, CAMERA_DISTANCE], fov: CAMERA_FOV, near: 0.1, far: 80 }}
       gl={{ alpha: false, antialias: true, powerPreference: 'low-power', preserveDrawingBuffer: false }}
       frameloop={active ? 'always' : 'never'}
-      onCreated={({ gl }) => {
-        gl.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
-        onCreated?.();
-      }}
+      onCreated={() => onCreated?.()}
       fallback={null}
       style={{ ...STAGE_STYLE, opacity: modelReady ? 1 : 0, transition: 'opacity 420ms ease' }}
       aria-hidden="true"

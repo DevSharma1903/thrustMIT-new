@@ -78,8 +78,8 @@ const App = () => {
       anchors: true,
       smoothWheel: true,
       syncTouch: false,
-      wheelMultiplier: 0.9,
-      lerp: 0.11,
+      wheelMultiplier: 1,
+      lerp: 0.16,
       stopInertiaOnNavigate: true
     });
     lenisRef.current = lenis;

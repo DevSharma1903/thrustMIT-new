@@ -289,13 +289,40 @@ const HomePage = ({ onNavigate, onOpenInquiry, onOpenCardPage, onCloseCardPage, 
     let previousTime = performance.now();
     let pointerTime = previousTime;
     let frameId = 0;
+    let stageVisible = false;
+    let stageStart = window.innerHeight;
+    let maxScroll = 1;
+    let cardMetrics = [];
+
+    const measureLayout = () => {
+      const page = homeRef.current;
+      stageStart = page?.querySelector('.earth-intro')?.offsetHeight || window.innerHeight;
+      maxScroll = Math.max((page?.scrollHeight || window.innerHeight) - stageStart - window.innerHeight, 1);
+      cardMetrics = floatingCardRefs.current.map((card) => {
+        if (!card) return null;
+        const height = card.offsetHeight;
+        return {
+          height,
+          baseTop: window.innerWidth <= 760
+            ? Number.parseFloat(window.getComputedStyle(card).top) || 0
+            : (window.innerHeight - height) / 2
+        };
+      });
+    };
 
     const updateScroll = () => {
-      const page = homeRef.current;
-      const stageStart = page?.querySelector('.earth-intro')?.offsetHeight || window.innerHeight;
-      const maxScroll = Math.max((page?.scrollHeight || window.innerHeight) - stageStart - window.innerHeight, 1);
       const progress = clamp01((window.scrollY - stageStart) / maxScroll);
-      setStageActive(window.scrollY >= stageStart - 1);
+      const nextStageVisible = window.scrollY >= stageStart - 1;
+      if (nextStageVisible !== stageVisible) {
+        stageVisible = nextStageVisible;
+        setStageActive(nextStageVisible);
+        if (nextStageVisible) startFrameLoop();
+        else {
+          window.cancelAnimationFrame(frameId);
+          frameId = 0;
+          clearPointer();
+        }
+      }
       const now = performance.now();
       const elapsed = Math.max((now - previousTime) / 1000, 0.001);
       motion.scrollVelocity = reducedMotionQuery.matches ? 0 : (progress - previousProgress) / elapsed;
@@ -305,9 +332,8 @@ const HomePage = ({ onNavigate, onOpenInquiry, onOpenCardPage, onCloseCardPage, 
       previousTime = now;
     };
     const updatePointer = (event) => {
-      if (reducedMotionQuery.matches) return;
-      const rect = homeRef.current?.getBoundingClientRect();
-      const width = Math.max(rect?.width || window.innerWidth, 1);
+      if (reducedMotionQuery.matches || !stageVisible) return;
+      const width = Math.max(window.innerWidth, 1);
       const x = (event.clientX / width - 0.5) * 2;
       const y = (event.clientY / Math.max(window.innerHeight, 1) - 0.5) * 2;
       const now = performance.now();
@@ -342,7 +368,7 @@ const HomePage = ({ onNavigate, onOpenInquiry, onOpenCardPage, onCloseCardPage, 
       updateScroll();
     };
     const startFrameLoop = () => {
-      if (!frameId && !document.hidden) frameId = window.requestAnimationFrame(tick);
+      if (!frameId && !document.hidden && stageVisible) frameId = window.requestAnimationFrame(tick);
     };
     const updateDocumentVisibility = () => {
       setDocumentVisible(!document.hidden);
@@ -353,6 +379,7 @@ const HomePage = ({ onNavigate, onOpenInquiry, onOpenCardPage, onCloseCardPage, 
     };
     const updateViewport = () => {
       setIsCompact(window.innerWidth <= 760);
+      measureLayout();
       updateScroll();
     };
     const tick = (time) => {
@@ -362,10 +389,8 @@ const HomePage = ({ onNavigate, onOpenInquiry, onOpenCardPage, onCloseCardPage, 
       previousFrameTime = time;
       const reduceMotion = reducedMotionQuery.matches;
       const compact = window.innerWidth <= 760;
-      const page = homeRef.current;
-      const stageStart = page?.querySelector('.earth-intro')?.offsetHeight || window.innerHeight;
-      const maxScroll = Math.max((page?.scrollHeight || window.innerHeight) - stageStart - window.innerHeight, 1);
-      cardProgress += (targetProgress - cardProgress) * (reduceMotion ? 1 : Math.min(1, delta * 11));
+      if (!stageVisible) return;
+      cardProgress += (targetProgress - cardProgress) * (reduceMotion ? 1 : Math.min(1, delta * 15));
       const nowSeconds = time / 1000;
 
       floatingCardRefs.current.forEach((card, index) => {
@@ -406,10 +431,9 @@ const HomePage = ({ onNavigate, onOpenInquiry, onOpenCardPage, onCloseCardPage, 
         const depth = -90 * (1 - focus) + (pointer.hovered && !reduceMotion ? 24 : 0);
         const scale = 0.985 + focus * 0.015 + (pointer.hovered && !reduceMotion ? 0.012 : 0);
         const y = scrollGlide + levitation;
-        const cardHeight = card.offsetHeight;
-        const baseTop = compact ? Number.parseFloat(window.getComputedStyle(card).top) || 0 : window.innerHeight / 2 - cardHeight / 2;
-        const cardTop = baseTop + y;
-        const intersectsViewport = cardTop < window.innerHeight && cardTop + cardHeight > 0;
+        const metrics = cardMetrics[index];
+        const cardTop = (metrics?.baseTop ?? 0) + y;
+        const intersectsViewport = cardTop < window.innerHeight && cardTop + (metrics?.height ?? 0) > 0;
         const laneTilt = compact ? (index % 2 === 0 ? 1.5 : -1.5) : (index % 2 === 0 ? 6.5 : -6.5);
 
         card.style.opacity = String(opacity);
@@ -433,8 +457,9 @@ const HomePage = ({ onNavigate, onOpenInquiry, onOpenCardPage, onCloseCardPage, 
     document.addEventListener('visibilitychange', updateDocumentVisibility);
     reducedMotionQuery.addEventListener?.('change', updateMotionPreference);
     motion.reducedMotion = reducedMotionQuery.matches;
+    measureLayout();
     updateScroll();
-    startFrameLoop();
+    document.fonts?.ready.then(measureLayout);
 
     return () => {
       window.cancelAnimationFrame(frameId);
@@ -664,7 +689,7 @@ const HomePage = ({ onNavigate, onOpenInquiry, onOpenCardPage, onCloseCardPage, 
                 event.currentTarget.style.setProperty('--glare-y', `${((y + 1) * 50).toFixed(1)}%`);
                 event.currentTarget.style.setProperty('--glare-opacity', '.9');
               }}
-              onPointerLeave={() => {
+              onPointerLeave={(event) => {
                 const item = floatingCardMotionRefs.current[index];
                 item.targetX = 0;
                 item.targetY = 0;

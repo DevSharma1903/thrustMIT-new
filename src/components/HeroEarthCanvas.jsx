@@ -152,7 +152,7 @@ const Earth = ({ dayWestSrc, dayEastSrc, nightMapSrc, cloudMapSrc, onReady }) =>
 const HeroEarthCanvas = ({ dayWestSrc, dayEastSrc, nightMapSrc, cloudMapSrc, onReady }) => (
   <Canvas
     aria-hidden="true"
-    dpr={[1.5, 1.75]}
+    dpr={[1, typeof window !== 'undefined' && window.innerWidth <= 760 ? 1 : 1.25]}
     camera={{ position: [0, 0, 3.35], fov: 42, near: 0.1, far: 20 }}
     frameloop="always"
     gl={{ alpha: true, antialias: true, powerPreference: 'low-power', preserveDrawingBuffer: false }}
