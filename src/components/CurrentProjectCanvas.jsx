@@ -5,14 +5,17 @@ import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import { DRACOLoader } from 'three/examples/jsm/loaders/DRACOLoader.js';
 import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
 
-const CAMERA_DISTANCE = 7.4;
-const CAMERA_FOV = 36;
+const CAMERA_DISTANCE = 8;
+const CAMERA_FOV = 37;
 const ORIGINAL_ROCKET_HEIGHT = (3.01 + 2.51) * 1.2;
-const VAYUVEGA_SCALE = 2.15;
+const VAYUVEGA_SCALE = 2.3;
 const ROCKET_SPAN_X = ORIGINAL_ROCKET_HEIGHT * VAYUVEGA_SCALE;
 
-const clamp01 = (value) => Math.max(0, Math.min(1, value));
-const smoothStep = (value) => value * value * (3 - 2 * value);
+const CAMERA_HALF_TAN = Math.tan(THREE.MathUtils.degToRad(CAMERA_FOV * 0.5));
+const getOverviewDistance = (aspect) => Math.max(
+  CAMERA_DISTANCE,
+  (ROCKET_SPAN_X * 0.62) / (CAMERA_HALF_TAN * Math.max(aspect, 0.4))
+);
 
 const installAerospaceShader = (material, edgeStrength, xray = null) => {
   material.onBeforeCompile = (shader) => {
@@ -23,7 +26,6 @@ const installAerospaceShader = (material, edgeStrength, xray = null) => {
       shader.uniforms.uXrayMask = { value: xray.texture };
       shader.uniforms.uXrayResolution = { value: xray.resolution };
       shader.uniforms.uXrayTime = xray.time;
-      shader.uniforms.uShellMode = { value: xray.shellMode };
     }
     shader.vertexShader = shader.vertexShader.replace(
       '#include <common>',
@@ -34,7 +36,7 @@ const installAerospaceShader = (material, edgeStrength, xray = null) => {
     );
     shader.fragmentShader = shader.fragmentShader.replace(
       '#include <common>',
-      `#include <common>\nvarying vec3 vAerospacePosition;\nuniform vec3 uCoolRim;\nuniform vec3 uWarmRim;\nuniform float uRimStrength;${xray ? '\nuniform sampler2D uXrayMask;\nuniform vec2 uXrayResolution;\nuniform float uXrayTime;\nuniform float uShellMode;' : ''}`
+      `#include <common>\nvarying vec3 vAerospacePosition;\nuniform vec3 uCoolRim;\nuniform vec3 uWarmRim;\nuniform float uRimStrength;${xray ? '\nuniform sampler2D uXrayMask;\nuniform vec2 uXrayResolution;\nuniform float uXrayTime;' : ''}`
     ).replace(
       '#include <roughnessmap_fragment>',
       `#include <roughnessmap_fragment>
@@ -56,73 +58,13 @@ const installAerospaceShader = (material, edgeStrength, xray = null) => {
        liquidFlow += vec2(eddy, cos(eddy + uXrayTime * 0.8) * 0.72);
        vec2 warpedXrayUv = clamp(xrayUv + liquidFlow * 0.0058, vec2(0.001), vec2(0.999));
        float xrayBrush = texture2D(uXrayMask, warpedXrayUv).a;
-       if (uShellMode < 0.5) {
-         diffuseColor.a *= (1.0 - xrayBrush);
-       } else if (uShellMode < 1.5) {
-         diffuseColor.a *= 0.14;
-       } else {
-         diffuseColor.a *= 1.0;
-       }` : ''}
+       diffuseColor.a *= (1.0 - xrayBrush);` : ''}
        #include <opaque_fragment>`
     );
   };
-  material.customProgramCacheKey = () => `thrustmit-aerospace-fresnel-v4-${xray ? 'outer' : 'inner'}`;
+  material.customProgramCacheKey = () => `thrustmit-aerospace-fresnel-v2-${xray ? 'outer' : 'inner'}`;
   return material;
 };
-
-const BACKDROP_VERTEX = `
-  varying vec2 vUv;
-  void main() {
-    vUv = uv;
-    gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
-  }
-`;
-
-const BACKDROP_FRAGMENT = `
-  precision highp float;
-  varying vec2 vUv;
-  uniform float uTime;
-  float hash(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
-  float noise(vec2 p) {
-    vec2 i = floor(p), f = fract(p);
-    f = f * f * (3.0 - 2.0 * f);
-    return mix(mix(hash(i), hash(i + vec2(1.0, 0.0)), f.x),
-      mix(hash(i + vec2(0.0, 1.0)), hash(i + vec2(1.0, 1.0)), f.x), f.y);
-  }
-  void main() {
-    vec2 p = vUv - 0.5;
-    float hazeA = exp(-dot((p - vec2(0.25, 0.2)) * vec2(1.5, 2.1), (p - vec2(0.25, 0.2)) * vec2(1.5, 2.1)) * 10.0);
-    float hazeB = exp(-dot((p + vec2(0.34, 0.1)) * vec2(1.2, 1.7), (p + vec2(0.34, 0.1)) * vec2(1.2, 1.7)) * 12.0);
-    float grain = noise(vUv * vec2(720.0, 420.0) + uTime * 0.025) - 0.5;
-    vec3 color = vec3(0.022, 0.025, 0.034);
-    color += vec3(0.045, 0.059, 0.08) * hazeA;
-    color += vec3(0.095, 0.034, 0.016) * hazeB * 0.56;
-    color += grain * 0.008;
-    gl_FragColor = vec4(color, 1.0);
-  }
-`;
-
-function Backdrop({ motionRef }) {
-  const material = useMemo(() => new THREE.ShaderMaterial({
-    vertexShader: BACKDROP_VERTEX,
-    fragmentShader: BACKDROP_FRAGMENT,
-    uniforms: { uTime: { value: 0 } },
-    depthWrite: false,
-    depthTest: false
-  }), []);
-
-  useFrame((state) => {
-    material.uniforms.uTime.value = motionRef.current.reducedMotion ? 0 : state.clock.elapsedTime;
-  });
-  useEffect(() => () => material.dispose(), [material]);
-
-  return (
-    <mesh position={[0, 0, -24]} renderOrder={-10} frustumCulled={false}>
-      <planeGeometry args={[90, 50]} />
-      <primitive object={material} attach="material" />
-    </mesh>
-  );
-}
 
 function DustField({ motionRef }) {
   const points = useRef(null);
@@ -137,7 +79,7 @@ function DustField({ motionRef }) {
       varying float vAlpha;
       void main() {
         vec3 p = position;
-        p.x += mod(uTime * 0.11 + position.y * 0.41 + position.z * 0.18, 22.0) - 11.0;
+        p.x += mod(uTime * 0.055 + position.y * 0.41 + position.z * 0.18, 22.0) - 11.0;
         vec4 mvPosition = modelViewMatrix * vec4(p, 1.0);
         gl_Position = projectionMatrix * mvPosition;
         gl_PointSize = clamp(aSize * uDpr * (24.0 / max(1.0, -mvPosition.z)), 0.7, 2.7);
@@ -154,7 +96,7 @@ function DustField({ motionRef }) {
     `
   }), []);
   const geometry = useMemo(() => {
-    const count = 116;
+    const count = 32;
     const positions = new Float32Array(count * 3);
     const sizes = new Float32Array(count);
     let seed = 1297;
@@ -228,13 +170,13 @@ function drawLiquidPool(context, x, y, radius, alpha, angle, stretch, phase, see
 }
 
 function paintBrushStroke(context, previous, point, dpr, phase) {
-  const radius = 74 * dpr;
+  const radius = 72 * dpr;
   const px = point.x * dpr;
   const py = point.y * dpr;
   if (!previous) {
-    drawLiquidPool(context, px, py, radius * 0.82, 0.85, phase, 1.04, phase, 0.3);
-    drawLiquidPool(context, px - radius * 0.32, py + radius * 0.16, radius * 0.37, 0.58, phase - 0.5, 0.82, phase, 1.8);
-    drawLiquidPool(context, px + radius * 0.26, py - radius * 0.28, radius * 0.28, 0.5, phase + 0.8, 1.14, phase, 2.7);
+    drawLiquidPool(context, px, py, radius * 0.82, 0.82, phase, 1.04, phase, 0.3);
+    drawLiquidPool(context, px - radius * 0.32, py + radius * 0.16, radius * 0.37, 0.56, phase - 0.5, 0.82, phase, 1.8);
+    drawLiquidPool(context, px + radius * 0.26, py - radius * 0.28, radius * 0.28, 0.48, phase + 0.8, 1.14, phase, 2.7);
     return;
   }
 
@@ -280,7 +222,7 @@ function paintBrushStroke(context, previous, point, dpr, phase) {
   }
 }
 
-function XRayBrushMask({ motionRef, xray, viewMode }) {
+function XRayBrushMask({ motionRef, xray }) {
   const maskState = useRef({ canvas: null, context: null, flowCanvas: null, flowContext: null, dpr: 1, previous: null, idleFrames: 0, leaving: false, phase: 0, lastFlowTime: 0 });
   const { gl } = useThree();
 
@@ -333,11 +275,9 @@ function XRayBrushMask({ motionRef, xray, viewMode }) {
       xray.resolution.set(gl.domElement.width, gl.domElement.height);
     }
 
-    xray.shellMode.value = viewMode === 'internal' ? 1 : viewMode === 'exterior' ? 2 : 0;
-
     const motion = motionRef.current;
     let changed = false;
-    if (viewMode === 'cutaway' && motion.pointerActive) {
+    if (motion.pointerActive) {
       const point = { x: motion.localX, y: motion.localY };
       const distance = brush.previous ? Math.hypot(point.x - brush.previous.x, point.y - brush.previous.y) : Infinity;
       if (distance > 0.7) {
@@ -641,35 +581,36 @@ function VayuvegaModel({ url, xray, onStatus }) {
 function RocketSculpture({ motionRef, xray, modelUrl, onModelStatus }) {
   const bodyRef = useRef(null);
   const { camera } = useThree();
-  const scratchTarget = useMemo(() => new THREE.Vector3(ROCKET_SPAN_X * 0.25, 0, 0), []);
+  const scratchTarget = useMemo(() => new THREE.Vector3(), []);
   const cameraGoal = useMemo(() => new THREE.Vector3(), []);
   const targetGoal = useMemo(() => new THREE.Vector3(), []);
 
   useFrame((_, delta) => {
     const motion = motionRef.current;
-    const progress = motion.reducedMotion ? 0 : clamp01(motion.scroll || 0);
-    const scanProgress = smoothStep(progress);
-    const vFovHalfTan = Math.tan(THREE.MathUtils.degToRad(CAMERA_FOV * 0.5));
-    const camZ = CAMERA_DISTANCE * Math.max(1, 1.08 / Math.max(camera.aspect, 0.55));
-    const halfViewWidth = camZ * vFovHalfTan * camera.aspect;
-    const margin = Math.min(halfViewWidth * 0.68, ROCKET_SPAN_X * 0.34);
-    const startX = ROCKET_SPAN_X * 0.5 - margin;
-    const endX = -ROCKET_SPAN_X * 0.5 + margin;
-    const cameraX = THREE.MathUtils.lerp(startX, endX, scanProgress);
+    const focused = typeof motion.focus === 'number' && !motion.reducedMotion;
+    const aspect = Math.max(camera.aspect, 0.4);
+    const overviewZ = getOverviewDistance(aspect);
+    const detailZ = overviewZ * 0.62;
+    const detailHalfWidth = detailZ * CAMERA_HALF_TAN * aspect;
+    const panReach = Math.max(0, ROCKET_SPAN_X * 0.5 - detailHalfWidth * 0.7);
+    const cameraX = focused ? THREE.MathUtils.lerp(panReach, -panReach, motion.focus) : 0;
+    const travelZ = focused
+      ? Math.min(overviewZ, detailZ + Math.abs(camera.position.x - cameraX) * 0.28)
+      : overviewZ;
+    const parallaxY = motion.pointerActive && !motion.reducedMotion ? -motion.ny * 0.09 : 0;
+    const parallaxX = motion.pointerActive && !motion.reducedMotion ? motion.nx * 0.09 : 0;
+    cameraGoal.set(cameraX + parallaxX, -0.32 + parallaxY, travelZ);
+    targetGoal.set(cameraX, -0.32, 0);
 
-    const parallaxY = motion.pointerActive && !motion.reducedMotion ? -motion.ny * 0.28 : 0;
-    const parallaxX = motion.pointerActive && !motion.reducedMotion ? motion.nx * 0.28 : 0;
-    cameraGoal.set(cameraX + parallaxX, parallaxY, camZ);
-    targetGoal.set(cameraX, 0, 0);
-
-    const damping = 1 - Math.exp(-8 * Math.max(0.001, delta));
+    const damping = 1 - Math.exp(-5.2 * Math.max(0.001, delta));
     camera.position.lerp(cameraGoal, damping);
     scratchTarget.lerp(targetGoal, damping);
     camera.lookAt(scratchTarget);
 
     if (bodyRef.current) {
-      bodyRef.current.rotation.x = 0.18 + progress * Math.PI * 2;
-      bodyRef.current.rotation.y = THREE.MathUtils.lerp(bodyRef.current.rotation.y, motion.pointerActive ? motion.nx * 0.05 : 0, damping);
+      const roll = focused ? 0.12 + (motion.focus - 0.5) * 0.2 : 0.12;
+      bodyRef.current.rotation.x = THREE.MathUtils.lerp(bodyRef.current.rotation.x, roll, damping);
+      bodyRef.current.rotation.y = THREE.MathUtils.lerp(bodyRef.current.rotation.y, motion.pointerActive ? motion.nx * 0.035 : 0, damping);
     }
   });
 
@@ -680,7 +621,7 @@ function RocketSculpture({ motionRef, xray, modelUrl, onModelStatus }) {
   );
 }
 
-function StageScene({ motionRef, viewMode, modelUrl, onModelStatus }) {
+function StageScene({ motionRef, modelUrl, onModelStatus }) {
   const { gl, scene } = useThree();
 
   useEffect(() => {
@@ -689,13 +630,16 @@ function StageScene({ motionRef, viewMode, modelUrl, onModelStatus }) {
     createSoftbox(environment, '#E06D2B', [7, 2, 5], 1.8, 6.4);
     createSoftbox(environment, '#8299B4', [-2, -3, -8], 4.2, 2.4);
     createSoftbox(environment, '#F4F6FA', [1, 9, -1], 5.2, 1.6);
+    // Rotate the entire revamp rig, including each panel's orientation, with the model.
+    environment.rotation.z = -Math.PI / 2;
+    environment.updateMatrixWorld(true);
 
     const generator = new THREE.PMREMGenerator(gl);
     const reflectionTarget = generator.fromScene(environment, 0.04);
     const previousEnvironment = scene.environment;
     const previousIntensity = scene.environmentIntensity;
     scene.environment = reflectionTarget.texture;
-    scene.environmentIntensity = 0.82;
+    scene.environmentIntensity = 0.68;
     environment.dispose();
     generator.dispose();
 
@@ -718,8 +662,7 @@ function StageScene({ motionRef, viewMode, modelUrl, onModelStatus }) {
     return {
       texture,
       resolution: new THREE.Vector2(1, 1),
-      time: { value: 0 },
-      shellMode: { value: 0 }
+      time: { value: 0 }
     };
   }, []);
 
@@ -730,13 +673,11 @@ function StageScene({ motionRef, viewMode, modelUrl, onModelStatus }) {
 
   return (
     <>
-      <color attach="background" args={['#08090c']} />
-      <Backdrop motionRef={motionRef} />
-      <ambientLight intensity={0.2} color="#9BA9C0" />
-      <directionalLight position={[-4.5, 5.5, 5]} intensity={2.2} color="#E8C5A7" />
-      <directionalLight position={[4.5, 1.8, -4]} intensity={3.1} color="#9EC5FF" />
-      <pointLight position={[2.8, -2.1, 3.8]} intensity={9} distance={8} color="#E06D2B" />
-      <XRayBrushMask motionRef={motionRef} xray={xray} viewMode={viewMode} />
+      <ambientLight intensity={0.18} color="#9BA9C0" />
+      <directionalLight position={[5.5, 4.5, 5]} intensity={1.8} color="#E8C5A7" />
+      <directionalLight position={[1.8, -4.5, -4]} intensity={2.5} color="#9EC5FF" />
+      <pointLight position={[-2.1, -2.8, 3.8]} intensity={5.5} distance={8} color="#E06D2B" />
+      <XRayBrushMask motionRef={motionRef} xray={xray} />
       <DustField motionRef={motionRef} />
       <RocketSculpture motionRef={motionRef} xray={xray} modelUrl={modelUrl} onModelStatus={onModelStatus} />
     </>
@@ -746,7 +687,7 @@ function StageScene({ motionRef, viewMode, modelUrl, onModelStatus }) {
 const DESKTOP_MODEL_URL = '/models/Vayuvega.glb';
 const MOBILE_MODEL_URL = '/models/Vayuvega-mobile.glb';
 
-const CurrentProjectCanvas = ({ motionRef, active = true, viewMode = 'cutaway', onCreated, onReady }) => {
+const CurrentProjectCanvas = ({ motionRef, active = true, onCreated, onReady }) => {
   const containerRef = useRef(null);
   const [modelUrl, setModelUrl] = useState(() => (
     typeof window !== 'undefined' && window.innerWidth <= 760 ? MOBILE_MODEL_URL : DESKTOP_MODEL_URL
@@ -763,7 +704,7 @@ const CurrentProjectCanvas = ({ motionRef, active = true, viewMode = 'cutaway', 
 
   const onModelStatus = useCallback((status) => {
     setModelState({ url: modelUrl, status });
-    if (status === 'ready' || status === 'error') onReady?.(status);
+    onReady?.(status);
   }, [modelUrl, onReady]);
 
   const modelReady = modelState.url === modelUrl && modelState.status === 'ready';
@@ -771,6 +712,10 @@ const CurrentProjectCanvas = ({ motionRef, active = true, viewMode = 'cutaway', 
   const handlePointerMove = (event) => {
     const el = containerRef.current;
     if (!el || !motionRef?.current) return;
+    if (event.pointerType === 'touch') {
+      motionRef.current.pointerActive = false;
+      return;
+    }
     const rect = el.getBoundingClientRect();
     const localX = event.clientX - rect.left;
     const localY = event.clientY - rect.top;
@@ -791,16 +736,20 @@ const CurrentProjectCanvas = ({ motionRef, active = true, viewMode = 'cutaway', 
       }}
     >
       <Canvas
-        dpr={[1, typeof window !== 'undefined' && window.innerWidth <= 760 ? 1 : 1.5]}
-        camera={{ position: [ROCKET_SPAN_X * 0.25, 0, CAMERA_DISTANCE], fov: CAMERA_FOV, near: 0.1, far: 80 }}
-        gl={{ alpha: false, antialias: true, powerPreference: 'low-power', preserveDrawingBuffer: false }}
+        dpr={[1, typeof window !== 'undefined' && window.innerWidth <= 760 ? 1 : 1.25]}
+        camera={{ position: [0, 0, CAMERA_DISTANCE], fov: CAMERA_FOV, near: 0.1, far: 80 }}
+        gl={{ alpha: true, antialias: true, powerPreference: 'low-power', preserveDrawingBuffer: false }}
         frameloop={active ? 'always' : 'never'}
-        onCreated={() => onCreated?.()}
+        onCreated={({ camera }) => {
+          camera.position.set(0, -0.32, getOverviewDistance(camera.aspect));
+          camera.lookAt(0, -0.32, 0);
+          onCreated?.();
+        }}
         fallback={null}
         style={{ width: '100%', height: '100%', display: 'block', opacity: modelReady ? 1 : 0, transition: 'opacity 420ms ease' }}
         aria-hidden="true"
       >
-        <StageScene motionRef={motionRef} viewMode={viewMode} modelUrl={modelUrl} onModelStatus={onModelStatus} />
+        <StageScene motionRef={motionRef} modelUrl={modelUrl} onModelStatus={onModelStatus} />
       </Canvas>
     </div>
   );

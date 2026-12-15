@@ -12,8 +12,9 @@ dist
 dist-ssr
 *.local
 ..bfg-report
-.env.local
-.env*.local
+.env
+.env.*
+!.env.example
 
 # Editor directories and files
 .vscode/*
@@ -25,11 +26,14 @@ dist-ssr
 *.njsproj
 *.sln
 *.sw?
-# Playwright CLI output (may contain credentials)
-.playwright-cli/
 
+# Local tooling and scratch artifacts
+.playwright-cli/
+.vercel
 artifacts/
 .taste-skill/
-.playwright-cli/
-
+.agents/skills/particle-system/
+.agents/skills/shader-glsl/
+.agents/skills/threejs-animation/
+skills-lock.json
 srs.md

@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { ArrowDown, ArrowUpRight } from 'lucide-react';
 import { galleryItems, heroSlides } from '../data/media.js';
 import { homeContent } from '../data/site.js';
@@ -8,6 +8,8 @@ const HERO_VIDEO = heroSlides[0]?.videoUrl;
 
 const HeroSection = ({ onNavigate }) => {
   const hero = homeContent.hero;
+  const heroRef = useRef(null);
+  const videoRef = useRef(null);
   const [allowVideo, setAllowVideo] = useState(false);
   const [videoReady, setVideoReady] = useState(false);
 
@@ -24,6 +26,28 @@ const HeroSection = ({ onNavigate }) => {
     return undefined;
   }, []);
 
+  useEffect(() => {
+    if (!allowVideo || !videoRef.current || !heroRef.current) return undefined;
+    const video = videoRef.current;
+    const heroNode = heroRef.current;
+    let inView = false;
+    const syncPlayback = () => {
+      if (inView && !document.hidden) video.play().catch(() => {});
+      else video.pause();
+    };
+    const observer = new IntersectionObserver(([entry]) => {
+      inView = entry.isIntersecting;
+      syncPlayback();
+    }, { threshold: 0.05 });
+    observer.observe(heroNode);
+    document.addEventListener('visibilitychange', syncPlayback);
+    return () => {
+      observer.disconnect();
+      document.removeEventListener('visibilitychange', syncPlayback);
+      video.pause();
+    };
+  }, [allowVideo]);
+
   const scrollToSection = (event, sectionId) => {
     if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey || event.button !== 0) return;
     const section = document.getElementById(sectionId);
@@ -31,21 +55,29 @@ const HeroSection = ({ onNavigate }) => {
     event.preventDefault();
     window.history.pushState({}, '', `#${sectionId}`);
     const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    window.scrollTo({ top: section.offsetTop, behavior: reducedMotion ? 'instant' : 'smooth' });
+    const headerHeight = document.querySelector('.site-header')?.getBoundingClientRect().height || 0;
+    const sectionTop = window.scrollY + section.getBoundingClientRect().top - headerHeight - 12;
+    window.scrollTo({ top: sectionTop, behavior: reducedMotion ? 'auto' : 'smooth' });
+  };
+
+  const navigate = (event, href) => {
+    if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey || event.button !== 0) return;
+    event.preventDefault();
+    onNavigate(href);
   };
 
   return (
-    <section className="hero-launchpad" aria-labelledby="hero-title">
+    <section ref={heroRef} className="hero-launchpad" aria-labelledby="hero-title">
       <div className="hero-media" aria-hidden="true">
         <img
           src={HERO_POSTER}
           alt=""
           loading="eager"
-          fetchPriority="high"
           onError={(event) => { event.currentTarget.style.display = 'none'; }}
         />
         {allowVideo && (
           <video
+            ref={videoRef}
             src={HERO_VIDEO}
             poster={HERO_POSTER}
             autoPlay
@@ -63,40 +95,32 @@ const HeroSection = ({ onNavigate }) => {
       <div className="hero-body page-shell">
         <span className="section-eyebrow hero-eyebrow">
           <i aria-hidden="true" />
-          00 / THRUSTMIT · MANIPAL INSTITUTE OF TECHNOLOGY
+          {hero.index}
         </span>
 
         <h1 id="hero-title" className="hero-headline">
-          Student rocketry,
-          <br />
-          engineered end to end.
+          {hero.title.split('\n').map((line, index) => (
+            <span key={line} className={`hero-headline-line${index ? ' is-secondary' : ''}`}>
+              <span>{line}</span>
+            </span>
+          ))}
         </h1>
 
         <div className="hero-footer-row">
-          <p className="hero-summary">
-            A student engineering team at Manipal Institute of Technology designing, manufacturing, and testing high-power sounding rockets.
-          </p>
+          <p className="hero-summary">{hero.description}</p>
           <div className="hero-cta-group">
             <a
               className="pill-button pill-button-accent"
-              href="/projects"
-              onClick={(event) => {
-                if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey || event.button !== 0) return;
-                event.preventDefault();
-                onNavigate('/projects');
-              }}
+              href={hero.primaryAction.href}
+              onClick={(event) => navigate(event, hero.primaryAction.href)}
             >
-              Explore projects
+              {hero.primaryAction.label}
               <ArrowUpRight size={16} aria-hidden="true" />
             </a>
             <a
               className="pill-button pill-button-outline"
-              href="/team"
-              onClick={(event) => {
-                if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey || event.button !== 0) return;
-                event.preventDefault();
-                onNavigate('/team');
-              }}
+              href={hero.secondaryAction.href}
+              onClick={(event) => navigate(event, hero.secondaryAction.href)}
             >
               {hero.secondaryAction.label}
               <ArrowUpRight size={15} aria-hidden="true" />
@@ -110,7 +134,10 @@ const HeroSection = ({ onNavigate }) => {
           <ArrowDown size={15} aria-hidden="true" />
           {hero.scrollLabel}
         </a>
-        <span className="hero-meta-line">{hero.location} / {hero.domain}</span>
+        <a className="hero-scroll-link hero-study-link" href="#cad-study" onClick={(event) => scrollToSection(event, 'cad-study')}>
+          <ArrowDown size={15} aria-hidden="true" />
+          {hero.modelActionLabel}
+        </a>
       </div>
     </section>
   );

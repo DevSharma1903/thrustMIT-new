@@ -45,14 +45,13 @@ export const notFoundNavigation = [
 
 export const homeContent = {
   hero: {
-    index: '00 / TEAM THRUSTMIT',
-    title: 'Student\nrocketry.',
-    description: 'A student rocketry team at Manipal Institute of Technology.',
-    location: 'MANIPAL / INDIA',
-    domain: 'ROCKETRY / STUDENT ENGINEERING',
+    index: '00 / THRUSTMIT · MANIPAL INSTITUTE OF TECHNOLOGY',
+    title: 'Student rocketry.\nEngineered end to end.',
+    description: 'A student engineering team at Manipal Institute of Technology designing, manufacturing, and testing high-power sounding rockets.',
     scrollLabel: 'SCROLL TO EXPLORE',
-    primaryAction: { label: 'Explore the work', href: '/#projects' },
-    secondaryAction: { label: 'Meet the team', href: '/team' }
+    primaryAction: { label: 'Explore projects', href: '/projects' },
+    secondaryAction: { label: 'Meet the team', href: '/team' },
+    modelActionLabel: 'View 3D rocket study'
   },
   mission: {
     index: '01 / MISSION',
@@ -71,7 +70,7 @@ export const homeContent = {
     askAction: 'Ask about the current project'
   },
   disciplines: {
-    index: '03 / ENGINEERING',
+    index: '04 / ENGINEERING',
     title: 'Work across disciplines',
     description: "A concise index of the team's engineering groups."
   },

@@ -44,3 +44,10 @@ export const archivedProjects = [
 }));
 
 export const getArchivedProject = (id) => archivedProjects.find((project) => project.id === id);
+
+export const vayuvegaStudyStations = [
+  { id: 'nose', index: '01', title: 'Nose', summary: 'Inspect the nose of the archived CAD model.', stop: 0.08 },
+  { id: 'forward', index: '02', title: 'Forward airframe', summary: 'Inspect the forward part of the archived CAD model.', stop: 0.36 },
+  { id: 'aft', index: '03', title: 'Aft airframe', summary: 'Inspect the rear part of the archived CAD model.', stop: 0.64 },
+  { id: 'tail', index: '04', title: 'Fins and tail', summary: 'Inspect the fins and tail of the archived CAD model.', stop: 0.92 }
+];

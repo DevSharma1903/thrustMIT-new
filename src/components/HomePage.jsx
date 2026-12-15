@@ -1,7 +1,7 @@
-import { lazy, Suspense, useEffect, useRef, useState } from 'react';
-import { ArrowUpRight, ChevronRight, Eye, Layers, Shield } from 'lucide-react';
-import { archivedProjects, currentProject } from '../data/projects.js';
-import { aboutTeamImage, getStaticPoster, homeGalleryItems } from '../data/media.js';
+import { lazy, Suspense, useCallback, useEffect, useRef, useState } from 'react';
+import { ArrowUpRight, ChevronRight } from 'lucide-react';
+import { archivedProjects, currentProject, vayuvegaStudyStations } from '../data/projects.js';
+import { aboutTeamImage, getStaticPoster, homeGalleryItems, vayuvegaStudyPoster } from '../data/media.js';
 import { subsystems } from '../data/subsystems.js';
 import { teamMembers, teamSections } from '../data/team.js';
 import { sponsors } from '../data/sponsors.js';
@@ -13,7 +13,49 @@ import VideoGallery from './VideoGallery.jsx';
 import Contact from './Contact.jsx';
 
 const CurrentProjectCanvas = lazy(() => import('./CurrentProjectCanvas.jsx'));
-const CAD_POSTER = '/posters/current-project-study.webp';
+const rocketArchive = archivedProjects.find((project) => project.id === 'vayuvega');
+
+const ArchivePreview = ({ project, index, inline = false, navigate }) => (
+  <aside
+    className={`archive-preview-panel ${inline ? 'archive-preview-inline' : 'archive-preview-desktop'}`}
+    aria-label="Selected archive project"
+    aria-live="polite"
+  >
+    <div className="archive-preview-topline" aria-hidden="true">
+      <span>PROJECT ARCHIVE</span>
+      <span>{String(index).padStart(2, '0')} / {String(archivedProjects.length).padStart(2, '0')}</span>
+    </div>
+    <div className="archive-preview-frame">
+      {(inline ? [project] : archivedProjects).map((visualProject) => {
+        const poster = getStaticPoster(visualProject.posterId);
+        const selected = visualProject.id === project.id;
+        return (
+          <img
+            key={poster.id}
+            className={selected ? 'is-active' : ''}
+            src={poster.src}
+            alt={selected ? poster.alt : ''}
+            aria-hidden={!selected}
+            loading="lazy"
+          />
+        );
+      })}
+      <div className="archive-preview-overlay" aria-hidden="true">
+        <span>ILLUSTRATIVE ARCHIVE ART</span>
+        <strong key={project.id}>{project.name}</strong>
+      </div>
+    </div>
+    <div className="archive-preview-meta">
+      <p>{homeContent.archive.previewStatus}</p>
+      <a className="text-link" href={`/projects/${project.id}`} onClick={(event) => navigate(event, `/projects/${project.id}`)}>
+        Open {project.name} record <ArrowUpRight size={14} aria-hidden="true" />
+      </a>
+    </div>
+    <div className="archive-preview-index" aria-hidden="true">
+      {archivedProjects.map((entry) => <span key={entry.id} className={entry.id === project.id ? 'is-active' : ''} />)}
+    </div>
+  </aside>
+);
 
 const supportsWebGLStage = () => {
   if (typeof window === 'undefined') return false;
@@ -38,48 +80,11 @@ const supportsWebGLStage = () => {
   }
 };
 
-const VIEW_MODES = [
-  { id: 'cutaway', label: 'Cursor cutaway', icon: Eye },
-  { id: 'internal', label: 'Internal assembly', icon: Layers },
-  { id: 'exterior', label: 'Outer airframe', icon: Shield }
-];
-
-const ROCKET_STATIONS = [
-  {
-    id: 'aerodynamics',
-    index: '01',
-    title: 'Nosecone & Aerodynamics',
-    summary: 'Fins, nose cone, and transition geometry shaped across Mach regimes.',
-    stop: 0.08
-  },
-  {
-    id: 'avionics',
-    index: '02',
-    title: 'Avionics & Payload Bay',
-    summary: 'Flight computers, sensor fusion, telemetry, and modular payload integration.',
-    stop: 0.36
-  },
-  {
-    id: 'structures',
-    index: '03',
-    title: 'Structures & Recovery',
-    summary: 'Metallic and composite airframe housing dual-deployment recovery systems.',
-    stop: 0.64
-  },
-  {
-    id: 'propulsion',
-    index: '04',
-    title: 'Propulsion & Fin Can',
-    summary: 'Solid motor casing, propellant grain geometry, nozzle, and fin assembly.',
-    stop: 0.92
-  }
-];
-
 const HomePage = ({ onNavigate, onOpenInquiry }) => {
   const cadSectionRef = useRef(null);
-  const cadProgressBarRef = useRef(null);
+  const archiveKeyboardModeRef = useRef(false);
   const motionRef = useRef({
-    scroll: 0,
+    focus: null,
     localX: 0,
     localY: 0,
     nx: 0,
@@ -93,8 +98,8 @@ const HomePage = ({ onNavigate, onOpenInquiry }) => {
   const [cadVisible, setCadVisible] = useState(false);
   const [cadStatus, setCadStatus] = useState('idle');
   const [documentVisible, setDocumentVisible] = useState(() => !document.hidden);
-  const [viewMode, setViewMode] = useState('cutaway');
-  const [activeStationIndex, setActiveStationIndex] = useState(0);
+  const [activeStationIndex, setActiveStationIndex] = useState(-1);
+  const handleCadReady = useCallback((status) => setCadStatus(status), []);
 
   useEffect(() => {
     const onVisibility = () => setDocumentVisible(!document.hidden);
@@ -134,46 +139,15 @@ const HomePage = ({ onNavigate, onOpenInquiry }) => {
       visibilityObserver.observe(node);
     }
 
-    const updateScanProgress = () => {
-      const section = cadSectionRef.current;
-      if (!section) return;
-      const headerHeight = 76;
-      const rect = section.getBoundingClientRect();
-      const scrollable = Math.max(section.offsetHeight - (window.innerHeight - headerHeight), 1);
-      const raw = (headerHeight - rect.top) / scrollable;
-      const progress = Math.max(0, Math.min(1, raw));
-      motionRef.current.scroll = progress;
-
-      if (cadProgressBarRef.current) {
-        cadProgressBarRef.current.style.transform = `scaleX(${progress.toFixed(4)})`;
-      }
-
-      const nextStation = ROCKET_STATIONS.reduce((bestIdx, station, idx) => (
-        Math.abs(station.stop - progress) < Math.abs(ROCKET_STATIONS[bestIdx].stop - progress) ? idx : bestIdx
-      ), 0);
-      setActiveStationIndex((prev) => (prev === nextStation ? prev : nextStation));
-    };
-
-    updateScanProgress();
-    window.addEventListener('scroll', updateScanProgress, { passive: true });
-    window.addEventListener('resize', updateScanProgress, { passive: true });
-
     return () => {
       loadObserver?.disconnect();
       visibilityObserver?.disconnect();
-      window.removeEventListener('scroll', updateScanProgress);
-      window.removeEventListener('resize', updateScanProgress);
     };
   }, [stageEligible]);
 
-  const jumpToStation = (stop) => {
-    const section = cadSectionRef.current;
-    if (!section) return;
-    const headerHeight = 76;
-    const scrollable = Math.max(section.offsetHeight - (window.innerHeight - headerHeight), 1);
-    const targetY = section.offsetTop - headerHeight + stop * scrollable;
-    const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    window.scrollTo({ top: targetY, behavior: reducedMotion ? 'instant' : 'smooth' });
+  const selectScanView = (index) => {
+    setActiveStationIndex(index);
+    motionRef.current.focus = index < 0 ? null : vayuvegaStudyStations[index].stop;
   };
 
   const navigate = (event, href) => {
@@ -182,10 +156,10 @@ const HomePage = ({ onNavigate, onOpenInquiry }) => {
     onNavigate(href);
   };
 
-  const archivePoster = getStaticPoster(activeProject?.posterId);
   const archiveIndex = archivedProjects.findIndex((project) => project.id === activeProject?.id) + 1;
   const teamPreview = teamMembers.slice(0, 4);
   const cadLive = stageEligible && cadRequested && cadStatus === 'ready';
+  const cadInteractive = stageEligible && cadStatus !== 'error';
 
   return (
     <div className="home-page">
@@ -245,6 +219,91 @@ const HomePage = ({ onNavigate, onOpenInquiry }) => {
         </div>
       </section>
 
+      <section id="cad-study" ref={cadSectionRef} className="cad-study" aria-labelledby="cad-study-title">
+        <div className="cad-section-shell page-shell">
+          <header className="cad-intro">
+            <div>
+              <span className="section-eyebrow">03 / ARCHIVE MODEL · PRIOR SEASON</span>
+              <h2 id="cad-study-title">{rocketArchive.name}, in profile.</h2>
+            </div>
+            <p>{cadInteractive
+              ? 'Explore a prior-season CAD study. Choose a point along the airframe to bring that part of the model into view.'
+              : 'A static view of the archived, prior-season CAD model.'}</p>
+          </header>
+
+          <div className={`cad-visual-frame${cadInteractive ? '' : ' is-static'}`}>
+            <div className="cad-stage-canvas">
+              <img
+                className={`cad-poster-fallback${cadLive ? ' is-hidden' : ''}`}
+                src={vayuvegaStudyPoster.src}
+                alt={vayuvegaStudyPoster.alt}
+                loading="lazy"
+              />
+              {stageEligible && cadRequested && (
+                <StageErrorBoundary fallback={null} onError={() => setCadStatus('error')}>
+                  <Suspense fallback={null}>
+                    <CurrentProjectCanvas
+                      motionRef={motionRef}
+                      active={cadVisible && documentVisible}
+                      onReady={handleCadReady}
+                    />
+                  </Suspense>
+                </StageErrorBoundary>
+              )}
+            </div>
+            <div className="cad-frame-top" aria-hidden="true">
+              <span>ARCHIVE / {rocketArchive.name.toUpperCase()}</span>
+              <span>{cadLive ? 'INTERACTIVE MODEL' : 'STATIC STUDY'}</span>
+            </div>
+            {cadStatus === 'loading' && <span className="cad-viewer-status" role="status">Loading 3D study…</span>}
+            {cadStatus === 'error' && <span className="cad-viewer-status" role="status">3D view unavailable. Showing the static study.</span>}
+            {cadInteractive && <div className="cad-controls">
+              <div className="cad-controls-summary" aria-live="polite">
+                <span className="section-eyebrow">SELECT A VIEW</span>
+                <strong key={activeStationIndex}>{activeStationIndex < 0 ? 'Full airframe' : vayuvegaStudyStations[activeStationIndex].title}</strong>
+              </div>
+              <button
+                type="button"
+                className={`cad-overview-button${activeStationIndex < 0 ? ' is-active' : ''}`}
+                aria-pressed={activeStationIndex < 0}
+                onClick={() => selectScanView(-1)}
+                disabled={!cadLive}
+              >
+                Full view
+              </button>
+            </div>}
+
+            {cadInteractive && <div className="cad-station-grid" role="group" aria-label="Airframe inspection points">
+              {vayuvegaStudyStations.map((station, index) => (
+                <button
+                  key={station.id}
+                  type="button"
+                  className={`cad-station-card${activeStationIndex === index ? ' is-active' : ''}`}
+                  aria-pressed={activeStationIndex === index}
+                  onClick={() => selectScanView(index)}
+                  disabled={!cadLive}
+                >
+                  <span className="cad-station-index">{station.index}</span>
+                  <strong>{station.title}</strong>
+                  <span className="cad-station-marker" aria-hidden="true" />
+                </button>
+              ))}
+            </div>}
+          </div>
+
+          <div className="cad-stage-meta">
+            <span>{!cadInteractive
+              ? 'STATIC VIEW OF THE ARCHIVED CAD STUDY'
+              : activeStationIndex < 0
+                ? 'SELECT A POINT TO FOCUS · MOVE THE POINTER TO REVEAL THE CUTAWAY'
+                : vayuvegaStudyStations[activeStationIndex].summary}</span>
+            <a href={`/projects/${rocketArchive.id}`} onClick={(event) => navigate(event, `/projects/${rocketArchive.id}`)}>
+              {rocketArchive.name} record <ArrowUpRight size={14} aria-hidden="true" />
+            </a>
+          </div>
+        </div>
+      </section>
+
       <section id="subsystems" className="home-section home-subsystems page-shell" aria-labelledby="subsystems-title">
         <div className="section-intro-row">
           <div>
@@ -283,90 +342,6 @@ const HomePage = ({ onNavigate, onOpenInquiry }) => {
         </div>
       </section>
 
-      <section id="cad-study" ref={cadSectionRef} className="cad-scroll-stage" aria-labelledby="cad-study-title">
-        <div className="cad-sticky-viewport">
-          <div className="cad-stage-header page-shell">
-            <div>
-              <span className="section-eyebrow">04 / VEHICLE CAD STUDY · PRIOR SEASON · VAYUVEGA</span>
-              <h2 id="cad-study-title">Vayuvega horizontal scan.</h2>
-            </div>
-
-            <div className="cad-mode-group" role="toolbar" aria-label="Vayuvega 3D inspection modes">
-              {VIEW_MODES.map((mode) => {
-                const Icon = mode.icon;
-                const active = viewMode === mode.id;
-                return (
-                  <button
-                    key={mode.id}
-                    type="button"
-                    className={`cad-control-btn${active ? ' is-active' : ''}`}
-                    aria-pressed={active}
-                    onClick={() => setViewMode(mode.id)}
-                    disabled={!cadLive}
-                  >
-                    <Icon size={14} aria-hidden="true" />
-                    <span>{mode.label}</span>
-                  </button>
-                );
-              })}
-            </div>
-          </div>
-
-          <div className="cad-stage-canvas">
-            <img
-              className={`cad-poster-fallback${cadLive ? ' is-hidden' : ''}`}
-              src={CAD_POSTER}
-              alt="Static fallback visual for Vayuvega airframe CAD study; current-season project details are in preparation."
-              loading="lazy"
-            />
-            {stageEligible && cadRequested && (
-              <StageErrorBoundary fallback={null} onError={() => setCadStatus('error')}>
-                <Suspense fallback={null}>
-                  <CurrentProjectCanvas
-                    motionRef={motionRef}
-                    active={cadVisible && documentVisible}
-                    viewMode={viewMode}
-                    onReady={(status) => setCadStatus(status)}
-                  />
-                </Suspense>
-              </StageErrorBoundary>
-            )}
-          </div>
-
-          <div className="cad-stage-bottom page-shell">
-            <div className="cad-progress-track" aria-hidden="true">
-              <span ref={cadProgressBarRef} className="cad-progress-fill" />
-            </div>
-
-            <div className="cad-station-grid" role="tablist" aria-label="Airframe scan stations">
-              {ROCKET_STATIONS.map((station, index) => {
-                const active = activeStationIndex === index;
-                return (
-                  <button
-                    key={station.id}
-                    type="button"
-                    className={`cad-station-card${active ? ' is-active' : ''}`}
-                    aria-pressed={active}
-                    onClick={() => jumpToStation(station.stop)}
-                  >
-                    <span className="cad-station-index">{station.index}</span>
-                    <strong>{station.title}</strong>
-                    <p>{station.summary}</p>
-                  </button>
-                );
-              })}
-            </div>
-
-            <div className="cad-stage-meta">
-              <span>SCROLL TO SCAN NOSECONE → FINS · HOVER FOR LIQUID X-RAY CUTAWAY</span>
-              <a href="/projects/vayuvega" onClick={(event) => navigate(event, '/projects/vayuvega')}>
-                Vayuvega record <ArrowUpRight size={14} aria-hidden="true" />
-              </a>
-            </div>
-          </div>
-        </div>
-      </section>
-
       <section id="projects" className="home-section home-archive-section page-shell" aria-labelledby="archive-title">
         <div className="section-intro-row">
           <div>
@@ -382,40 +357,51 @@ const HomePage = ({ onNavigate, onOpenInquiry }) => {
         </div>
 
         <div className="archive-split">
-          <div className="archive-list" aria-label={homeContent.archive.ariaLabel}>
+          <div
+            className="archive-list"
+            aria-label={homeContent.archive.ariaLabel}
+            onKeyDownCapture={() => { archiveKeyboardModeRef.current = true; }}
+            onPointerMoveCapture={(event) => {
+              if (event.pointerType === 'mouse') archiveKeyboardModeRef.current = false;
+            }}
+          >
             {archivedProjects.map((project, index) => {
               const selected = activeProject?.id === project.id;
               return (
-                <a
-                  key={project.id}
-                  href={`/projects/${project.id}`}
-                  className={`archive-row${selected ? ' is-selected' : ''}`}
-                  onMouseEnter={() => setActiveProject(project)}
-                  onFocus={() => setActiveProject(project)}
-                  onClick={(event) => navigate(event, `/projects/${project.id}`)}
-                >
-                  <span className="archive-row-index">{String(index + 1).padStart(2, '0')}</span>
-                  <strong className="archive-row-name">{project.name}</strong>
-                  <span className="archive-row-season">{project.seasonLabel || 'Archive record'}</span>
-                  <ArrowUpRight size={16} aria-hidden="true" />
-                </a>
+                <div className="archive-list-item" key={project.id}>
+                  <button
+                    type="button"
+                    className={`archive-row${selected ? ' is-selected' : ''}`}
+                    aria-pressed={selected}
+                    onPointerEnter={(event) => {
+                      if (!archiveKeyboardModeRef.current && event.pointerType === 'mouse' && window.matchMedia('(hover: hover) and (pointer: fine)').matches) {
+                        setActiveProject(project);
+                      }
+                    }}
+                    onFocus={() => setActiveProject(project)}
+                    onClick={(event) => {
+                      setActiveProject(project);
+                      if (window.matchMedia('(max-width: 760px)').matches) {
+                        const row = event.currentTarget;
+                        requestAnimationFrame(() => row.scrollIntoView({
+                          block: 'start',
+                          behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth'
+                        }));
+                      }
+                    }}
+                  >
+                    <span className="archive-row-index">{String(index + 1).padStart(2, '0')}</span>
+                    <strong className="archive-row-name">{project.name}</strong>
+                    <span className="archive-row-season">{project.seasonLabel || 'Archive record'}</span>
+                    <ChevronRight size={18} aria-hidden="true" />
+                  </button>
+                  {selected && <ArchivePreview project={project} index={index + 1} inline navigate={navigate} />}
+                </div>
               );
             })}
           </div>
 
-          <aside className="archive-preview-panel" aria-live="polite">
-            <div className="archive-preview-frame">
-              <img key={archivePoster?.id} src={archivePoster?.src} alt={archivePoster?.alt || ''} loading="lazy" />
-            </div>
-            <div className="archive-preview-meta">
-              <span>{homeContent.archive.previewLabel} · {String(archiveIndex).padStart(2, '0')}</span>
-              <strong>{activeProject?.name}</strong>
-              <p>{homeContent.archive.previewStatus}</p>
-              <a className="text-link" href={`/projects/${activeProject?.id}`} onClick={(event) => navigate(event, `/projects/${activeProject?.id}`)}>
-                Open {activeProject?.name} record <ArrowUpRight size={14} aria-hidden="true" />
-              </a>
-            </div>
-          </aside>
+          <ArchivePreview project={activeProject} index={archiveIndex} navigate={navigate} />
         </div>
       </section>
 

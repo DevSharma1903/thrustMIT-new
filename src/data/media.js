@@ -1,5 +1,10 @@
 import { archivedProjects, currentProject } from './projects.js';
 
+export const vayuvegaStudyPoster = {
+  src: '/posters/current-project-study.webp',
+  alt: 'Static horizontal view of the prior-season Vayuvega airframe CAD study.'
+};
+
 export const homeEarthVisual = {
   posterSrc: '/posters/hero-earth-poster.webp',
   dayWestSrc: '/posters/earth-day-west.webp',
