@@ -1,12 +1,14 @@
 import { siteInfo } from './data/site.js';
 
 export const projectsIndexPath = '/projects';
+export const projectsIndexTitle = 'Projects';
+export const projectsIndexDescription = 'An archive of our past rockets.';
 
 export const projectsIndexSeo = {
-  title: 'Projects & Archive — thrustMIT',
-  description: 'View the current project status and browse archived thrustMIT project records.',
+  title: `${projectsIndexTitle} | ${siteInfo.name}`,
+  description: projectsIndexDescription,
   canonical: `${siteInfo.origin}${projectsIndexPath}`,
   image: '/og/home.png',
-  imageAlt: 'thrustMIT projects and archive preview',
+  imageAlt: 'thrustMIT project archive preview',
   type: 'website'
 };

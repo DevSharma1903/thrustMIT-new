@@ -10,12 +10,13 @@ import Blog from './components/Blog.jsx';
 import GalleryPage from './components/GalleryPage.jsx';
 import ProjectDetail from './components/ProjectDetail.jsx';
 import Projects from './components/Projects.jsx';
-import ComingSoon from './components/ComingSoon.jsx';
+import SubsystemPage from './components/SubsystemPage.jsx';
 import NotFoundPage from './components/NotFoundPage.jsx';
 import SeoHead from './components/SeoHead.jsx';
 import NavMenu from './components/NavMenu.jsx';
 import RequestModal from './components/RequestModal.jsx';
 import { getArchivedProject } from './data/projects.js';
+import { subsystems } from './data/subsystems.js';
 import { shellContent } from './data/site.js';
 import { projectsIndexPath } from './projectArchiveRoute.js';
 
@@ -29,13 +30,16 @@ const resolveRoute = (path) => {
     '/join': 'join',
     '/blog': 'blog',
     '/gallery': 'gallery',
-    '/rocket-wiki': 'wiki',
     '/404': 'not-found'
   };
   if (routes[normalizedPath]) return { page: routes[normalizedPath], path: normalizedPath };
   if (normalizedPath.startsWith('/projects/')) {
     const projectId = normalizedPath.slice('/projects/'.length);
     if (getArchivedProject(projectId)) return { page: 'project-detail', projectId, path: normalizedPath };
+  }
+  if (normalizedPath.startsWith('/subsystems/')) {
+    const subsystemId = normalizedPath.slice('/subsystems/'.length);
+    if (subsystems.some((subsystem) => subsystem.id === subsystemId)) return { page: 'subsystem', subsystemId, path: normalizedPath };
   }
   return { page: 'not-found', path: normalizedPath };
 };
@@ -128,10 +132,16 @@ const App = () => {
 
   useEffect(() => {
     if (!pendingSection) return;
+    if (route.page === 'home' && pendingSection === 'cad-study') {
+      const studyPath = '/projects/vayuvega';
+      window.history.replaceState({}, '', `${studyPath}#cad-study`);
+      setRoute(resolveRoute(studyPath));
+      return;
+    }
     const section = document.getElementById(pendingSection);
     if (section) {
       if (lenisRef.current) lenisRef.current.scrollTo(section, { offset: -88 });
-      else section.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      else section.scrollIntoView({ block: 'start' });
     }
     setPendingSection('');
   }, [route, pendingSection]);
@@ -161,18 +171,19 @@ const App = () => {
     setInquiryOpen(true);
   }, []);
   const closeInquiry = useCallback(() => setInquiryOpen(false), []);
+  const openMenu = useCallback(() => setMenuOpen(true), []);
 
   const renderPage = () => {
     switch (route.page) {
-      case 'home': return <HomePage onNavigate={navigate} onOpenInquiry={openInquiry} />;
+      case 'home': return <HomePage onOpenMenu={openMenu} />;
       case 'projects': return <Projects onNavigateToProject={(projectId) => navigate(`/projects/${projectId}`)} />;
+      case 'subsystem': return <SubsystemPage subsystemId={route.subsystemId} />;
       case 'team': return <Team onNavigate={navigate} />;
       case 'alumni': return <Alumni initialYear={selectedAlumniYear} />;
       case 'join': return <JoinTeam onNavigate={navigate} onOpenInquiry={openInquiry} />;
       case 'blog': return <Blog />;
       case 'gallery': return <GalleryPage />;
-      case 'project-detail': return <ProjectDetail projectId={route.projectId} onNavigate={navigate} />;
-      case 'wiki': return <ComingSoon onNavigate={navigate} />;
+      case 'project-detail': return <ProjectDetail projectId={route.projectId} onNavigate={navigate} onOpenInquiry={openInquiry} />;
       default: return <NotFoundPage onNavigate={navigate} />;
     }
   };
@@ -184,11 +195,11 @@ const App = () => {
       <Header
         currentPage={route.page}
         onNavigate={navigate}
-        onOpenMenu={() => setMenuOpen(true)}
+        onOpenMenu={openMenu}
         onOpenInquiry={openInquiry}
       />
       <main id="main-content" className="site-main" tabIndex="-1">{renderPage()}</main>
-      <Footer onNavigate={navigate} onOpenInquiry={openInquiry} />
+      {route.page !== 'projects' && <Footer onNavigate={navigate} onOpenInquiry={openInquiry} compact={route.page === 'home'} showSupportCta={route.page !== 'project-detail'} />}
       <NavMenu open={menuOpen} onClose={() => setMenuOpen(false)} onNavigate={navigate} onOpenInquiry={openInquiry} />
       <RequestModal open={inquiryOpen} onClose={closeInquiry} stopScroll={stopScroll} startScroll={startScroll} />
     </div>

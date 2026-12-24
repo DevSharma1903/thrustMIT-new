@@ -1,0 +1,150 @@
+.subsystem-dossier {
+  position: relative;
+  background: #090a0c;
+  color: #f2f3f4;
+}
+
+.subsystem-dossier-static {
+  padding: clamp(1.5rem, 5vw, 4rem) 7vw 1rem;
+}
+
+.subsystem-dossier-static img {
+  display: block;
+  width: min(100%, 40svh);
+  height: 40svh;
+  margin-inline: auto;
+  object-fit: contain;
+  transform: rotate(-90deg);
+}
+
+.subsystem-dossier-static p,
+.subsystem-dossier-caption,
+.subsystem-dossier-copy ul {
+  color: #adb4bb;
+  font: 0.68rem/1.5 var(--font-primary);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+.subsystem-dossier-stop {
+  position: relative;
+  padding: 2.5rem 7vw;
+  border-top: 1px solid #ffffff24;
+}
+
+.subsystem-dossier-copy {
+  width: max-content;
+  max-width: min(34ch, 27vw);
+}
+
+.subsystem-dossier-copy :is(h1, h2) {
+  width: max-content;
+  color: inherit;
+  font-size: clamp(2rem, 3.75vw, 4.5rem);
+  font-weight: 750;
+  letter-spacing: -0.065em;
+  line-height: 0.98;
+  margin: 0;
+}
+
+.subsystem-dossier-copy p {
+  max-width: 34ch;
+  margin: 1rem 0;
+  line-height: 1.45;
+  color: #c0c5ca;
+}
+
+.subsystem-dossier-copy ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem 1rem;
+  border-top: 1px solid #ffffff35;
+  margin: 0;
+  padding: 0.65rem 0 0;
+  list-style: none;
+}
+
+.subsystem-dossier-stage {
+  position: fixed;
+  inset: 0;
+  z-index: 1;
+  background: #090a0c;
+  pointer-events: none;
+  visibility: hidden;
+}
+
+.subsystem-dossier.is-live .subsystem-dossier-stage {
+  visibility: visible;
+}
+
+.subsystem-dossier.is-live .subsystem-dossier-static {
+  display: none;
+}
+
+.subsystem-dossier.is-live .subsystem-dossier-stop {
+  min-height: 170svh;
+  padding: 0;
+  border: 0;
+}
+
+.subsystem-dossier.is-live .subsystem-dossier-stop:first-of-type {
+  min-height: 202svh;
+}
+
+.subsystem-dossier.is-live .subsystem-dossier-stop .subsystem-dossier-copy {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+
+.subsystem-dossier-leaders,
+.subsystem-dossier-label,
+.subsystem-dossier-caption {
+  position: absolute;
+  pointer-events: none;
+}
+
+.subsystem-dossier-leaders {
+  inset: 0;
+  stroke: #acb6be;
+  fill: #ddad79;
+}
+
+.subsystem-dossier-leaders circle {
+  stroke: none;
+}
+
+.subsystem-dossier-label {
+  top: 0;
+  left: 0;
+  opacity: 0;
+}
+
+.subsystem-dossier-caption {
+  left: max(36px, 7vw);
+  top: calc(var(--header-height, 72px) + 1.1rem);
+  padding-top: 0.6rem;
+  border-top: 1px solid #ffffff35;
+}
+
+@media (max-width: 767px) {
+  .subsystem-dossier-copy {
+    max-width: min(34ch, calc(100vw - 48px));
+  }
+
+  .subsystem-dossier-caption {
+    left: 24px;
+  }
+
+  .subsystem-dossier-stage .cad-canvas-wrap {
+    mask-image: linear-gradient(
+      to bottom,
+      rgb(0 0 0 / var(--airframe-edge-opacity, 1)) 14%,
+      #000 21%,
+      #000 52%,
+      rgb(0 0 0 / var(--airframe-edge-opacity, 1)) var(--airframe-copy-edge, 70%)
+    );
+  }
+}

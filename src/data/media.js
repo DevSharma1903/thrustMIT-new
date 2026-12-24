@@ -1,4 +1,10 @@
-import { archivedProjects, currentProject } from './projects.js';
+import { archivedProjects, currentProjectPosterId } from './projects.js';
+
+export const heroLogo = {
+  src: '/thrustmit-logo.png',
+  width: 1225,
+  height: 336
+};
 
 export const vayuvegaStudyPoster = {
   src: '/posters/current-project-study.webp',
@@ -146,9 +152,9 @@ export const projectArchiveMediaCandidates = [
 // Static, non-technical posters used until client-approved renders/models are supplied.
 export const staticPosters = [
   {
-    id: currentProject.posterId,
+    id: currentProjectPosterId,
     src: '/posters/current-project-pending.webp',
-    alt: 'Editorial status poster for the current project; project details are in preparation.',
+    alt: 'Editorial poster for the thrustMIT project archive.',
     approvalStatus: 'approved-placeholder'
   },
   ...archivedProjects.map((project) => ({
@@ -166,7 +172,7 @@ export const currentProjectStage = {
   status: 'source-model-pending',
   desktopModelUrl: null,
   mobileModelUrl: null,
-  posterUrl: staticPosters.find((poster) => poster.id === currentProject.posterId)?.src || null,
-  posterAlt: staticPosters.find((poster) => poster.id === currentProject.posterId)?.alt || '',
+  posterUrl: staticPosters.find((poster) => poster.id === currentProjectPosterId)?.src || null,
+  posterAlt: staticPosters.find((poster) => poster.id === currentProjectPosterId)?.alt || '',
   posterMatchesModel: false
 };

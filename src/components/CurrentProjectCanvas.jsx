@@ -4,6 +4,7 @@ import * as THREE from 'three';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import { DRACOLoader } from 'three/examples/jsm/loaders/DRACOLoader.js';
 import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
+import { SUBSYSTEM_HIGHLIGHT_RADIUS } from '../data/subsystems.js';
 
 const CAMERA_DISTANCE = 8;
 const CAMERA_FOV = 37;
@@ -17,11 +18,15 @@ const getOverviewDistance = (aspect) => Math.max(
   (ROCKET_SPAN_X * 0.62) / (CAMERA_HALF_TAN * Math.max(aspect, 0.4))
 );
 
-const installAerospaceShader = (material, edgeStrength, xray = null) => {
+const installAerospaceShader = (material, edgeStrength, xray = null, cutaway = null) => {
   material.onBeforeCompile = (shader) => {
     shader.uniforms.uCoolRim = { value: new THREE.Color('#9EC5FF') };
     shader.uniforms.uWarmRim = { value: new THREE.Color('#E06D2B') };
     shader.uniforms.uRimStrength = { value: edgeStrength };
+    if (cutaway) {
+      shader.uniforms.uCutaway = cutaway;
+      shader.uniforms.uCutawayAccent = { value: new THREE.Color('#ddad79') };
+    }
     if (xray) {
       shader.uniforms.uXrayMask = { value: xray.texture };
       shader.uniforms.uXrayResolution = { value: xray.resolution };
@@ -29,14 +34,14 @@ const installAerospaceShader = (material, edgeStrength, xray = null) => {
     }
     shader.vertexShader = shader.vertexShader.replace(
       '#include <common>',
-      '#include <common>\nvarying vec3 vAerospacePosition;'
+      `#include <common>\nvarying vec3 vAerospacePosition;${cutaway ? '\nvarying float vCutawayHeight;' : ''}`
     ).replace(
       '#include <begin_vertex>',
-      '#include <begin_vertex>\nvAerospacePosition = position;'
+      `#include <begin_vertex>\nvAerospacePosition = position;${cutaway ? '\nvCutawayHeight = (modelMatrix * vec4(position, 1.0)).y;' : ''}`
     );
     shader.fragmentShader = shader.fragmentShader.replace(
       '#include <common>',
-      `#include <common>\nvarying vec3 vAerospacePosition;\nuniform vec3 uCoolRim;\nuniform vec3 uWarmRim;\nuniform float uRimStrength;${xray ? '\nuniform sampler2D uXrayMask;\nuniform vec2 uXrayResolution;\nuniform float uXrayTime;' : ''}`
+      `#include <common>\nvarying vec3 vAerospacePosition;\nuniform vec3 uCoolRim;\nuniform vec3 uWarmRim;\nuniform float uRimStrength;${cutaway ? '\nvarying float vCutawayHeight;\nuniform vec3 uCutaway;\nuniform vec3 uCutawayAccent;' : ''}${xray ? '\nuniform sampler2D uXrayMask;\nuniform vec2 uXrayResolution;\nuniform float uXrayTime;' : ''}`
     ).replace(
       '#include <roughnessmap_fragment>',
       `#include <roughnessmap_fragment>
@@ -59,10 +64,17 @@ const installAerospaceShader = (material, edgeStrength, xray = null) => {
        vec2 warpedXrayUv = clamp(xrayUv + liquidFlow * 0.0058, vec2(0.001), vec2(0.999));
        float xrayBrush = texture2D(uXrayMask, warpedXrayUv).a;
        diffuseColor.a *= (1.0 - xrayBrush);` : ''}
+       ${cutaway ? `float region = (1.0 - smoothstep(0.28, ${SUBSYSTEM_HIGHLIGHT_RADIUS.toFixed(2)}, abs(vCutawayHeight - uCutaway.x))) * uCutaway.y;
+       float crispRim = pow(1.0 - max(dot(normalize(normal), normalize(geometryViewDir)), 0.0), 5.5);
+       float gray = dot(outgoingLight, vec3(0.2126, 0.7152, 0.0722));
+       vec3 mutedSurface = vec3(gray * 0.32 + edgeFresnel * 0.055);
+       vec3 activeSurface = uCutawayAccent * (0.28 + gray * 0.94 + crispRim * 0.48);
+       outgoingLight = mix(mutedSurface, activeSurface, region);
+       diffuseColor.a *= mix(uCutaway.z, max(uCutaway.z, 0.58), region * max(0.28, crispRim));` : ''}
        #include <opaque_fragment>`
     );
   };
-  material.customProgramCacheKey = () => `thrustmit-aerospace-fresnel-v2-${xray ? 'outer' : 'inner'}`;
+  material.customProgramCacheKey = () => `thrustmit-aerospace-fresnel-v2-${xray ? 'outer' : 'inner'}-${cutaway ? 'dossier' : 'scan'}`;
   return material;
 };
 
@@ -418,7 +430,7 @@ const addMaterialTextures = (material, textureSet) => {
   });
 };
 
-function VayuvegaModel({ url, xray, onStatus }) {
+function VayuvegaModel({ url, xray, onStatus, inspection }) {
   const [pivot, setPivot] = useState(null);
 
   useEffect(() => {
@@ -533,7 +545,8 @@ function VayuvegaModel({ url, xray, onStatus }) {
             if (isOuterShell || isInnerAssembly) {
               material.emissiveIntensity = Math.min(material.emissiveIntensity || 0, 0.025);
             }
-            installAerospaceShader(material, isOuterShell ? 0.92 : 0.58, isOuterShell ? xray : null);
+            const cutaway = inspection?.[isOuterShell ? 'outer' : 'inner'];
+            installAerospaceShader(material, isOuterShell ? 0.92 : 0.58, isOuterShell ? xray : null, cutaway);
             if (isOuterShell) {
               material.transparent = true;
               material.depthWrite = false;
@@ -554,6 +567,10 @@ function VayuvegaModel({ url, xray, onStatus }) {
           disposeDecoder();
           return;
         }
+        if (inspection) {
+          modelPivot.updateMatrixWorld(true);
+          inspection.prepare(modelPivot, (object) => new THREE.Box3().setFromObject(object));
+        }
         setPivot(modelPivot);
         onStatus('ready');
       } catch (error) {
@@ -573,19 +590,23 @@ function VayuvegaModel({ url, xray, onStatus }) {
       disposeModel();
       disposeDecoder();
     };
-  }, [url, xray, onStatus]);
+  }, [url, xray, onStatus, inspection]);
 
   return pivot ? <primitive object={pivot} dispose={null} /> : null;
 }
 
-function RocketSculpture({ motionRef, xray, modelUrl, onModelStatus }) {
+function RocketSculpture({ motionRef, xray, modelUrl, onModelStatus, inspection }) {
   const bodyRef = useRef(null);
   const { camera } = useThree();
   const scratchTarget = useMemo(() => new THREE.Vector3(), []);
   const cameraGoal = useMemo(() => new THREE.Vector3(), []);
   const targetGoal = useMemo(() => new THREE.Vector3(), []);
 
-  useFrame((_, delta) => {
+  useFrame(({ size }, delta) => {
+    if (inspection) {
+      inspection.frame(camera, size, delta);
+      return;
+    }
     const motion = motionRef.current;
     const focused = typeof motion.focus === 'number' && !motion.reducedMotion;
     const aspect = Math.max(camera.aspect, 0.4);
@@ -616,12 +637,12 @@ function RocketSculpture({ motionRef, xray, modelUrl, onModelStatus }) {
 
   return (
     <group ref={bodyRef}>
-      <VayuvegaModel url={modelUrl} xray={xray} onStatus={onModelStatus} />
+      <VayuvegaModel url={modelUrl} xray={xray} onStatus={onModelStatus} inspection={inspection} />
     </group>
   );
 }
 
-function StageScene({ motionRef, modelUrl, onModelStatus }) {
+function StageScene({ motionRef, modelUrl, onModelStatus, inspection }) {
   const { gl, scene } = useThree();
 
   useEffect(() => {
@@ -651,6 +672,7 @@ function StageScene({ motionRef, modelUrl, onModelStatus }) {
   }, [gl, scene]);
 
   const xray = useMemo(() => {
+    if (inspection) return null;
     const canvas = document.createElement('canvas');
     canvas.width = 1;
     canvas.height = 1;
@@ -664,12 +686,12 @@ function StageScene({ motionRef, modelUrl, onModelStatus }) {
       resolution: new THREE.Vector2(1, 1),
       time: { value: 0 }
     };
-  }, []);
+  }, [inspection]);
 
   useFrame((state) => {
-    xray.time.value = state.clock.elapsedTime;
+    if (xray) xray.time.value = state.clock.elapsedTime;
   });
-  useEffect(() => () => xray.texture.dispose(), [xray]);
+  useEffect(() => () => xray?.texture.dispose(), [xray]);
 
   return (
     <>
@@ -677,9 +699,9 @@ function StageScene({ motionRef, modelUrl, onModelStatus }) {
       <directionalLight position={[5.5, 4.5, 5]} intensity={1.8} color="#E8C5A7" />
       <directionalLight position={[1.8, -4.5, -4]} intensity={2.5} color="#9EC5FF" />
       <pointLight position={[-2.1, -2.8, 3.8]} intensity={5.5} distance={8} color="#E06D2B" />
-      <XRayBrushMask motionRef={motionRef} xray={xray} />
-      <DustField motionRef={motionRef} />
-      <RocketSculpture motionRef={motionRef} xray={xray} modelUrl={modelUrl} onModelStatus={onModelStatus} />
+      {xray && <XRayBrushMask motionRef={motionRef} xray={xray} />}
+      {!inspection && <DustField motionRef={motionRef} />}
+      <RocketSculpture motionRef={motionRef} xray={xray} modelUrl={modelUrl} onModelStatus={onModelStatus} inspection={inspection} />
     </>
   );
 }
@@ -687,20 +709,20 @@ function StageScene({ motionRef, modelUrl, onModelStatus }) {
 const DESKTOP_MODEL_URL = '/models/Vayuvega.glb';
 const MOBILE_MODEL_URL = '/models/Vayuvega-mobile.glb';
 
-const CurrentProjectCanvas = ({ motionRef, active = true, onCreated, onReady }) => {
+const CurrentProjectCanvas = ({ motionRef, active = true, onCreated, onReady, inspection }) => {
   const containerRef = useRef(null);
   const [modelUrl, setModelUrl] = useState(() => (
-    typeof window !== 'undefined' && window.innerWidth <= 760 ? MOBILE_MODEL_URL : DESKTOP_MODEL_URL
+    typeof window !== 'undefined' && window.innerWidth < (inspection ? 768 : 761) ? MOBILE_MODEL_URL : DESKTOP_MODEL_URL
   ));
   const [modelState, setModelState] = useState({ url: modelUrl, status: 'loading' });
 
   useEffect(() => {
     const updateModelProfile = () => {
-      setModelUrl(window.innerWidth <= 760 ? MOBILE_MODEL_URL : DESKTOP_MODEL_URL);
+      setModelUrl(window.innerWidth < (inspection ? 768 : 761) ? MOBILE_MODEL_URL : DESKTOP_MODEL_URL);
     };
     window.addEventListener('resize', updateModelProfile, { passive: true });
     return () => window.removeEventListener('resize', updateModelProfile);
-  }, []);
+  }, [inspection]);
 
   const onModelStatus = useCallback((status) => {
     setModelState({ url: modelUrl, status });
@@ -736,9 +758,9 @@ const CurrentProjectCanvas = ({ motionRef, active = true, onCreated, onReady }) 
       }}
     >
       <Canvas
-        dpr={[1, typeof window !== 'undefined' && window.innerWidth <= 760 ? 1 : 1.25]}
+        dpr={[1, typeof window !== 'undefined' && window.innerWidth < (inspection ? 768 : 761) ? 1 : 1.25]}
         camera={{ position: [0, 0, CAMERA_DISTANCE], fov: CAMERA_FOV, near: 0.1, far: 80 }}
-        gl={{ alpha: true, antialias: true, powerPreference: 'low-power', preserveDrawingBuffer: false }}
+        gl={{ alpha: true, antialias: true, powerPreference: 'low-power', failIfMajorPerformanceCaveat: Boolean(inspection), preserveDrawingBuffer: false }}
         frameloop={active ? 'always' : 'never'}
         onCreated={({ camera }) => {
           camera.position.set(0, -0.32, getOverviewDistance(camera.aspect));
@@ -749,7 +771,7 @@ const CurrentProjectCanvas = ({ motionRef, active = true, onCreated, onReady }) 
         style={{ width: '100%', height: '100%', display: 'block', opacity: modelReady ? 1 : 0, transition: 'opacity 420ms ease' }}
         aria-hidden="true"
       >
-        <StageScene motionRef={motionRef} modelUrl={modelUrl} onModelStatus={onModelStatus} />
+        <StageScene motionRef={motionRef} modelUrl={modelUrl} onModelStatus={onModelStatus} inspection={inspection} />
       </Canvas>
     </div>
   );

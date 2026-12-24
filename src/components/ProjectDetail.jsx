@@ -1,39 +1,149 @@
-import { ArrowLeft, ArrowUpRight } from 'lucide-react';
+import { useEffect, useRef } from 'react';
+import gsap from 'gsap';
+import { ArrowLeft, ArrowRight, FileText } from 'lucide-react';
 import { getArchivedProject } from '../data/projects.js';
-import { getStaticPoster } from '../data/media.js';
+import { vayuvegaStudyPoster } from '../data/media.js';
 import { projectDetailContent } from '../data/site.js';
 import { projectsIndexPath } from '../projectArchiveRoute.js';
 import KineticHeading from './KineticHeading.jsx';
+import VayuvegaStudy from './VayuvegaStudy.jsx';
 
-const ProjectDetail = ({ projectId, onNavigate }) => {
+const headlineMetrics = new Set(['Apogee', 'Length', 'Wet mass']);
+
+function FlightMetrics({ project }) {
+  const bandRef = useRef(null);
+  const featured = project.metrics.filter(([label]) => headlineMetrics.has(label));
+
+  useEffect(() => {
+    const band = bandRef.current;
+    if (!band || !('IntersectionObserver' in window)) return undefined;
+    let context;
+    const observer = new IntersectionObserver(([entry]) => {
+      if (!entry.isIntersecting) return;
+      observer.disconnect();
+      context = gsap.context(() => {
+        const figures = [...band.querySelectorAll('[data-flight-value]')];
+        figures.forEach((figure, index) => {
+          const value = figure.dataset.flightValue;
+          const match = value.match(/^([\d,.]+)(.*)$/);
+          if (!match) return;
+          const [, digits, unit] = match;
+          const precision = digits.split('.')[1]?.length ?? 0;
+          const format = new Intl.NumberFormat('en-US', {
+            minimumFractionDigits: precision,
+            maximumFractionDigits: precision
+          });
+          const counter = { amount: 0 };
+          figure.textContent = format.format(0) + unit;
+          gsap.to(counter, {
+            amount: Number(digits.replaceAll(',', '')),
+            duration: 0.72,
+            delay: index * 0.06,
+            ease: 'power3.out',
+            onUpdate: () => { figure.textContent = format.format(counter.amount) + unit; },
+            onComplete: () => { figure.textContent = value; }
+          });
+        });
+      }, band);
+    }, { threshold: 0.65 });
+    observer.observe(band);
+    return () => {
+      observer.disconnect();
+      context?.revert();
+    };
+  }, [project]);
+
+  if (!featured.length) return null;
+  return (
+    <section ref={bandRef} className="project-flight-band" aria-label="Flight and vehicle at a glance">
+      <dl className="section-frame project-flight-metrics">
+        {featured.map(([label, value]) => (
+          <div key={label}>
+            <dt>{label}</dt>
+            <dd>
+              <span className="visually-hidden">{value}</span>
+              <span aria-hidden="true" data-flight-value={value}>{value}</span>
+            </dd>
+          </div>
+        ))}
+      </dl>
+    </section>
+  );
+}
+
+const ProjectDetail = ({ projectId, onNavigate, onOpenInquiry }) => {
   const project = getArchivedProject(projectId);
   if (!project) return null;
-  const poster = getStaticPoster(project.posterId);
+
+  const specifications = project.metrics.filter(([label]) => !headlineMetrics.has(label));
+  const hasCadStudy = project.id === 'vayuvega';
+  const backToArchive = (event) => {
+    if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+    event.preventDefault();
+    onNavigate(projectsIndexPath);
+  };
+
   return (
-    <div className="inner-page project-detail-page">
-      <section className="project-detail-head section-frame">
-        <a className="button-glass back-link" href={projectsIndexPath} onClick={(event) => { event.preventDefault(); onNavigate(projectsIndexPath); }}><ArrowLeft size={15} aria-hidden="true" />{projectDetailContent.archiveAction}</a>
-        <p className="project-season">{project.seasonLabel || 'Project archive'}</p>
-        <KineticHeading>{project.name}</KineticHeading>
-        <p className="project-detail-intro">{projectDetailContent.intro}</p>
-      </section>
-      <section className="project-detail-visual" aria-label={`${project.name} archive placeholder artwork`}>
-        <img src={poster?.src} alt={poster?.alt || ''} fetchPriority="high" />
-        <div className="project-visual-wash" />
-        <p>Illustrative placeholder · not a project render</p>
-      </section>
-      <section className="section-frame project-status-note">
-        <p>{projectDetailContent.statusDescription}</p>
-        <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.75rem' }}>
-          {project.id === 'vayuvega' && (
-            <a className="pill-button pill-button-accent" href="/#cad-study" onClick={(event) => { event.preventDefault(); onNavigate('/#cad-study'); }}>
-              Inspect 3D CAD study <ArrowUpRight size={15} aria-hidden="true" />
-            </a>
-          )}
-          <a className="button-glass" href={projectsIndexPath} onClick={(event) => { event.preventDefault(); onNavigate(projectsIndexPath); }}>{projectDetailContent.returnAction}</a>
+    <article className="inner-page project-detail-page">
+      <header className="project-detail-head">
+        <div className="section-frame project-detail-heading">
+          <a className="project-archive-back" href={projectsIndexPath} onClick={backToArchive}>
+            <ArrowLeft size={17} aria-hidden="true" />{projectDetailContent.archiveAction}
+          </a>
+          <div>
+            <p className="project-season">{project.seasonLabel}</p>
+            <KineticHeading>{project.name}</KineticHeading>
+          </div>
+          <a className="project-detail-text-link" href="#project-overview">Mission overview <ArrowRight size={16} aria-hidden="true" /></a>
         </div>
+      </header>
+
+      <FlightMetrics key={project.id} project={project} />
+
+      <section id="project-overview" className="section-frame project-overview" aria-labelledby="project-overview-title">
+        <div className="project-overview-story">
+          <h2 id="project-overview-title">Overview</h2>
+          <p>{project.summary}</p>
+          {project.achievements.length > 0 && (
+            <div className="project-record-results">
+              <h3>Highlights</h3>
+              <ul>{project.achievements.map(achievement => <li key={achievement}>{achievement}</li>)}</ul>
+            </div>
+          )}
+        </div>
+
+        {specifications.length > 0 && (
+          <div className="project-overview-specs">
+            <h3>Specifications</h3>
+            <dl className="project-record-data">
+              {project.category && <div><dt>Category</dt><dd>{project.category}</dd></div>}
+              {specifications.map(([label, value]) => <div key={label}><dt>{label}</dt><dd>{value}</dd></div>)}
+            </dl>
+            {project.reportUrl && (
+              <a className="project-detail-text-link project-report-link" href={project.reportUrl} target="_blank" rel="noopener noreferrer">
+                <FileText size={17} aria-hidden="true" /> Technical report (PDF)
+              </a>
+            )}
+          </div>
+        )}
+
+        {hasCadStudy && (
+          <figure className="project-cad-profile">
+            <img src={vayuvegaStudyPoster.src} alt={vayuvegaStudyPoster.alt} width="1162" height="335" loading="lazy" />
+            <figcaption><a className="project-detail-text-link" href="#cad-study">Explore the CAD model <ArrowRight size={16} aria-hidden="true" /></a></figcaption>
+          </figure>
+        )}
       </section>
-    </div>
+
+      {hasCadStudy && <VayuvegaStudy />}
+
+      {onOpenInquiry && (
+        <section className="section-frame project-partnership" aria-labelledby="project-partnership-title">
+          <h2 id="project-partnership-title">Partner with thrustMIT</h2>
+          <button type="button" className="project-detail-text-link" onClick={onOpenInquiry}>Contact the team <ArrowRight size={17} aria-hidden="true" /></button>
+        </section>
+      )}
+    </article>
   );
 };
 

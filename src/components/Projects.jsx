@@ -1,53 +1,45 @@
-import { ArrowUpRight } from 'lucide-react';
-import { archivedProjects, currentProject } from '../data/projects.js';
-import { projectDetailContent } from '../data/site.js';
-import PageHeader from './PageHeader.jsx';
+﻿import { StickyScrollCards } from './ui/sticky-scroll-cards.jsx';
+import { archivedProjects } from '../data/projects.js';
+import { projectsIndexDescription, projectsIndexPath, projectsIndexTitle } from '../projectArchiveRoute.js';
 
-const Projects = ({ onNavigateToProject }) => (
-  <div className="inner-page projects-index-page">
-    <PageHeader
-      title="Projects & archive"
-      description="The current-season project and rover slot, alongside records from previous seasons."
-      aside="CURRENT SEASON / PROJECT ARCHIVE"
-    />
+const projectCards = archivedProjects.map((project) => ({
+  id: project.id,
+  name: project.name,
+  date: project.seasonLabel || null,
+  apogee: project.metrics.find(([label]) => label === 'Apogee')?.[1] || null,
+  href: `${projectsIndexPath}/${project.id}`,
+}));
 
-    <section className="section-frame projects-current-record" aria-labelledby="current-project-heading">
-      <div>
-        <p className="projects-record-label">Current season</p>
-        <h2 id="current-project-heading">{currentProject.displayStatus}</h2>
-        <p>Approved project information will appear here after review.</p>
-      </div>
-      <div className="projects-payload-state">
-        <span>Payload</span>
-        <strong>{currentProject.payload.displayName}</strong>
-        <p>{currentProject.payload.displayStatus}</p>
-      </div>
-    </section>
+export default function Projects({ onNavigateToProject }) {
+  const handleCardClick = (card, event) => {
+    if (
+      !onNavigateToProject ||
+      event.button !== 0 ||
+      event.metaKey ||
+      event.ctrlKey ||
+      event.shiftKey ||
+      event.altKey
+    ) {
+      return;
+    }
+    event.preventDefault();
+    onNavigateToProject(card.id);
+  };
 
-    <section className="section-frame projects-archive-section" aria-labelledby="past-projects-heading">
-      <div className="projects-archive-heading">
-        <h2 id="past-projects-heading">Past launches</h2>
-        <span>{archivedProjects.length} archived records</span>
-      </div>
-      <div className="projects-archive-list">
-        {archivedProjects.map((project, index) => (
-          <button
-            key={project.id}
-            type="button"
-            className="projects-archive-row"
-            onClick={() => onNavigateToProject?.(project.id)}
-          >
-            <span className="projects-archive-index">{String(index + 1).padStart(2, '0')}</span>
-            <span className="projects-archive-name">
-              <strong>{project.name}</strong>
-              <span>{project.seasonLabel || 'Archived project'} · {projectDetailContent.imageStatus.replace(' / ', ' · ')}</span>
-            </span>
-            <ArrowUpRight aria-hidden="true" size={20} />
-          </button>
-        ))}
-      </div>
-    </section>
-  </div>
-);
+  return (
+    <div className="inner-page projects-index-page">
+      <header className="projects-heading section-frame">
+        <h1 className="kinetic-heading" id="projects-title">{projectsIndexTitle}</h1>
+        <p>{projectsIndexDescription}</p>
+      </header>
 
-export default Projects;
+      <section className="projects-sticky-stage" aria-labelledby="projects-title">
+        <StickyScrollCards
+          cards={projectCards}
+          hint="Scroll to explore"
+          onCardClick={handleCardClick}
+        />
+      </section>
+    </div>
+  );
+}

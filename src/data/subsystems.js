@@ -55,3 +55,68 @@ export const subsystems = [
       features: ['Social media, website, and visual communications', 'Sponsor relations and budget management', 'Testing and manufacturing schedule coordination', 'Documentation and cross-subsystem communication']
     }
   ];
+
+// Offsets use the shared scene's normalized coordinates (+X points toward the nose).
+/**
+ * @typedef {Object} SubsystemStation
+ * @property {string} id
+ * @property {string} title
+ * @property {string} summary
+ * @property {string[]} specs
+ * @property {string[]} meshNames
+ * @property {[number, number, number]} anchorOffset
+ * @property {[number, number, number]} camOffset
+ * @property {[number, number, number]} lookAtOffset
+ * @property {'left' | 'right'} textSide
+ * @property {'nose' | 'tail'} [frameEnd]
+ */
+const disciplineTitle = (id) => subsystems.find((entry) => entry.id === id).name;
+
+// The shader and SVG callout use the same span along the normalized airframe.
+export const SUBSYSTEM_HIGHLIGHT_RADIUS = 1.45;
+
+/** @type {SubsystemStation[]} */
+export const SUBSYSTEMS = [
+  {
+    id: 'aerodynamics', title: disciplineTitle('aerodynamics'),
+    summary: 'The team shapes the external airframe and models how the rocket moves through flight.',
+    specs: ['Nose profile', 'Flight dynamics'],
+    meshNames: ['Outer_Airframe'], anchorOffset: [6.15, 0.12, 0.2],
+    camOffset: [0, 0, 5.6], lookAtOffset: [0, 0, 0], textSide: 'left', frameEnd: 'nose'
+  },
+  {
+    id: 'avionics', title: disciplineTitle('avionics'),
+    summary: 'Flight electronics collect sensor data, estimate flight state, and record and transmit telemetry.',
+    specs: ['Flight computers', 'Telemetry'],
+    meshNames: ['Inner_Airframe'], anchorOffset: [1.94, 0.05, 0.27],
+    camOffset: [0, 0, 4.8], lookAtOffset: [0, 0, 0], textSide: 'right'
+  },
+  {
+    id: 'payload', title: disciplineTitle('payload'),
+    summary: 'The team designs and tests onboard experiments and integrates them into the airframe.',
+    specs: ['Experiment integration', 'Modular mounting'],
+    meshNames: ['Inner_Airframe'], anchorOffset: [1.52, 0.1, 0.24],
+    camOffset: [0, 0, 5.0], lookAtOffset: [0, 0, 0], textSide: 'left'
+  },
+  {
+    id: 'structures', title: disciplineTitle('structures'),
+    summary: 'The team designs and tests the airframe and the assemblies that hold the rocket together.',
+    specs: ['Airframe', 'Structural assemblies'],
+    meshNames: ['Outer_Airframe'], anchorOffset: [-0.55, 0.12, 0.32],
+    camOffset: [0, 0, 5.8], lookAtOffset: [0, 0, 0], textSide: 'left'
+  },
+  {
+    id: 'propulsion', title: disciplineTitle('propulsion'),
+    summary: 'The team develops and evaluates rocket motors through design, analysis, and ground testing.',
+    specs: ['Motor assembly', 'Ground testing'],
+    meshNames: ['Inner_Airframe'], anchorOffset: [-5.3, 0.04, 0.24],
+    camOffset: [0, 0, 5.4], lookAtOffset: [0, 0, 0], textSide: 'right'
+  },
+  {
+    id: 'management', title: disciplineTitle('management'),
+    summary: 'The team coordinates schedules, documentation, procurement, and partner relationships across the project.',
+    specs: ['Project coordination', 'Partner relations'],
+    meshNames: [], anchorOffset: [0, 0, 0],
+    camOffset: [0, 0, 0], lookAtOffset: [0, 0, 0], textSide: 'left', frameEnd: 'tail'
+  }
+];

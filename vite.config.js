@@ -1,3 +1,4 @@
+import { fileURLToPath, URL } from 'node:url';
 import { defineConfig } from 'vite';
 import react from '@vitejs/plugin-react';
 import { routeSeo, sitemapPaths, staticSeoRoutes } from './src/data/seo.js';
@@ -92,5 +93,14 @@ const staticSeoPlugin = () => ({
 });
 
 export default defineConfig({
-  plugins: [react(), staticSeoPlugin()]
+  plugins: [react(), staticSeoPlugin()],
+  resolve: {
+    dedupe: ['react', 'react-dom'],
+    alias: {
+      '@': fileURLToPath(new URL('./src', import.meta.url))
+    }
+  },
+  optimizeDeps: {
+    include: ['framer-motion', 'clsx', 'tailwind-merge']
+  }
 });

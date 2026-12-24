@@ -41,5 +41,4 @@ for (const route of staticSeoRoutes) {
 }
 
 await copyFile(path.join(distDir, 'og', 'blog.png'), path.join(distDir, 'og', 'journal.png'));
-await copyFile(path.join(distDir, 'og', 'rocket-wiki.png'), path.join(distDir, 'og', 'wiki.png'));
 console.log(`Generated static route shells for ${staticSeoRoutes.length} public routes.`);

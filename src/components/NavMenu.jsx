@@ -1,16 +1,17 @@
 import { useEffect, useRef } from 'react';
 import { X } from 'lucide-react';
+import { heroLogo } from '../data/media.js';
 import { siteInfo } from '../data/site.js';
 
 const items = [
   { label: 'Home', href: '/' },
   { label: 'Projects', href: '/projects' },
+  { label: 'Subsystems', href: '/subsystems/aerodynamics' },
   { label: 'Team', href: '/team' },
   { label: 'Alumni', href: '/alumni' },
   { label: 'Journal', href: '/blog' },
   { label: 'Gallery', href: '/gallery' },
-  { label: 'Join', href: '/join' },
-  { label: 'Rocket Wiki', href: '/rocket-wiki' }
+  { label: 'Join', href: '/join' }
 ];
 
 const NavMenu = ({ open, onClose, onNavigate, onOpenInquiry }) => {
@@ -51,9 +52,8 @@ const NavMenu = ({ open, onClose, onNavigate, onOpenInquiry }) => {
     <div className="nav-menu-backdrop" onMouseDown={(event) => { if (event.target === event.currentTarget) onClose(); }}>
       <nav className="nav-menu" aria-label="Full-screen navigation" aria-modal="true" role="dialog">
         <div className="nav-menu-top">
-          <a className="brand-lockup" href="/" onClick={(event) => handleNavigate(event, '/')}>
-            <span className="brand-mark" aria-hidden="true" />
-            <span className="brand-wordmark">{siteInfo.name}</span>
+          <a className="brand-lockup" aria-label={`${siteInfo.name} home`} href="/" onClick={(event) => handleNavigate(event, '/')}>
+            <img className="brand-logo" {...heroLogo} alt="" />
           </a>
           <button ref={closeRef} className="menu-close-button" type="button" onClick={onClose}>
             <span>CLOSE</span>

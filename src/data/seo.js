@@ -1,5 +1,6 @@
 import { archivedProjects } from './projects.js';
 import { siteInfo } from './site.js';
+import { SUBSYSTEMS } from './subsystems.js';
 
 const page = (title, description, path, image, imageAlt = 'thrustMIT editorial preview') => ({
   title,
@@ -13,7 +14,7 @@ const page = (title, description, path, image, imageAlt = 'thrustMIT editorial p
 export const routeSeo = {
   '/': page(
     'thrustMIT — Student Rocketry at Manipal Institute of Technology',
-    'Meet thrustMIT, the student rocketry team at Manipal Institute of Technology. Explore the team, current project status, and project archive.',
+    'Meet thrustMIT, the student rocketry team at Manipal Institute of Technology. Explore the team and its project archive.',
     '/',
     '/og/home.png',
     'thrustMIT — student rocketry at Manipal Institute of Technology'
@@ -53,13 +54,6 @@ export const routeSeo = {
     '/og/gallery.png',
     'thrustMIT image archive editorial preview'
   ),
-  '/rocket-wiki': page(
-    'Rocket Wiki — In Preparation | thrustMIT',
-    'The thrustMIT Rocket Wiki is being prepared for a future release.',
-    '/rocket-wiki',
-    '/og/wiki.png',
-    'thrustMIT Rocket Wiki status'
-  ),
   '/404': page(
     'Page Not Found — thrustMIT',
     'This address does not match a public thrustMIT page. Use the shared navigation to find a core page.',
@@ -73,21 +67,32 @@ export const projectRouteSeo = Object.fromEntries(archivedProjects.map((project)
   const path = `/projects/${project.id}`;
   return [path, page(
     `${project.name} — Project Archive | thrustMIT`,
-    `${project.name} is listed in the thrustMIT project archive. Historical specifications and results are being reviewed before publication.`,
+    project.summary.split(/(?<=\.)\s/, 1)[0],
     path,
     `/og/projects/${project.id}.png`,
     `${project.name} project archive preview`
   )];
 }));
 
+const subsystemRouteSeo = Object.fromEntries(SUBSYSTEMS.map((station) => {
+  const path = `/subsystems/${station.id}`;
+  return [path, page(
+    `${station.title} \u2014 thrustMIT Subsystems`,
+    station.summary,
+    path,
+    '/og/projects/vayuvega.png',
+    'Vayuvega archive preview'
+  )];
+}));
+
 export const getRouteSeo = (path) => {
   const normalizedPath = path.replace(/\/+$/, '') || '/';
-  return routeSeo[normalizedPath] || projectRouteSeo[normalizedPath] || routeSeo['/404'];
+  return routeSeo[normalizedPath] || projectRouteSeo[normalizedPath] || subsystemRouteSeo[normalizedPath] || routeSeo['/404'];
 };
 
 export const staticSeoRoutes = [
   ...Object.entries(routeSeo).map(([path, metadata]) => ({ path, metadata })),
-  ...Object.entries(projectRouteSeo).map(([path, metadata]) => ({ path, metadata }))
+  ...Object.entries({ ...projectRouteSeo, ...subsystemRouteSeo }).map(([path, metadata]) => ({ path, metadata }))
 ];
 
 export const sitemapPaths = staticSeoRoutes

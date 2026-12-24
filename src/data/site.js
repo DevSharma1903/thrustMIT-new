@@ -32,7 +32,6 @@ export const footerNavigation = [
   { label: 'Alumni', href: '/alumni' },
   { label: 'Join', href: '/join' },
   { label: 'Project archive', href: '/#projects' },
-  { label: 'Rocket Wiki', href: '/rocket-wiki' },
   { label: 'Contact', href: '/#contact' }
 ];
 
@@ -45,13 +44,8 @@ export const notFoundNavigation = [
 
 export const homeContent = {
   hero: {
-    index: '00 / THRUSTMIT · MANIPAL INSTITUTE OF TECHNOLOGY',
-    title: 'Student rocketry.\nEngineered end to end.',
-    description: 'A student engineering team at Manipal Institute of Technology designing, manufacturing, and testing high-power sounding rockets.',
-    scrollLabel: 'SCROLL TO EXPLORE',
-    primaryAction: { label: 'Explore projects', href: '/projects' },
-    secondaryAction: { label: 'Meet the team', href: '/team' },
-    modelActionLabel: 'View 3D rocket study'
+    description: `${siteInfo.descriptor} at ${siteInfo.affiliation}.`,
+    scrollLabel: 'Explore our mission'
   },
   mission: {
     index: '01 / MISSION',
@@ -61,14 +55,6 @@ export const homeContent = {
     imageLabel: 'TEAM RECORD',
     imageTag: 'THRUSTMIT / MIT'
   },
-  currentProject: {
-    index: '02 / CURRENT PROJECT',
-    title: 'Current project',
-    description: 'The current-season project will be introduced here when its approved details are ready.',
-    statusLabel: 'STATUS: IN PREPARATION',
-    detailsNote: 'The current season has a dedicated project slot. Approved name, mission, and technical information will appear here after review.',
-    askAction: 'Ask about the current project'
-  },
   disciplines: {
     index: '04 / ENGINEERING',
     title: 'Work across disciplines',
@@ -77,11 +63,11 @@ export const homeContent = {
   archive: {
     index: '04 / ARCHIVE',
     title: 'Past projects',
-    description: 'Historical specifications and results are being reviewed before publication.',
+    description: 'Explore the rockets, flight results, and technical reports in the archive.',
     ariaLabel: 'Past project archive',
     rowFallback: 'Archived project',
     previewLabel: 'SELECTED RECORD',
-    previewStatus: 'HISTORICAL DETAILS UNDER REVIEW',
+    previewStatus: 'ARCHIVED PROJECT',
     previewCoordinate: 'ARCHIVE'
   },
   people: {
@@ -181,16 +167,6 @@ export const routeContent = {
     previousImage: 'Previous image',
     nextImage: 'Next image'
   },
-  wiki: {
-    index: '06 / KNOWLEDGE BASE',
-    title: 'Rocket Wiki',
-    description: 'This resource is being prepared for a future release.',
-    aside: 'RESOURCE / IN PREPARATION',
-    statusBadge: 'STATUS: IN PREPARATION',
-    statusTitle: 'Knowledge resources are being assembled.',
-    statusDescription: 'The Rocket Wiki is not available yet. It will appear here when the team has approved material for publication.',
-    backAction: 'Back to mission'
-  },
   notFound: {
     index: '404 / ROUTE UNAVAILABLE',
     title: 'Page not found',
@@ -201,11 +177,5 @@ export const routeContent = {
 };
 
 export const projectDetailContent = {
-  archiveAction: 'Project archive',
-  intro: 'Historical specifications and results are being reviewed before publication.',
-  imageLabel: 'ARCHIVE RECORD',
-  imageStatus: 'DETAILS / UNDER REVIEW',
-  statusIndex: 'RECORD STATUS',
-  statusDescription: 'Approved season labels, project specifications, reports, and media will be added after review.',
-  returnAction: 'Return to the archive'
+  archiveAction: 'Project archive'
 };
