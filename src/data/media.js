@@ -133,22 +133,25 @@ export const aboutTeamImage = {
   alt: 'thrustMIT team photo'
 };
 
-export const projectArchiveMediaCandidates = [
-  { id: 'vayuvega-card-render', projectId: 'vayuvega', src: 'https://pub-5e90a2f5e8c44905a47c1b15177024fe.r2.dev/public/projects/vayu.png', approvalStatus: 'review-required' },
-  { id: 'agniastra-card-render', projectId: 'agniastra', src: 'https://pub-5e90a2f5e8c44905a47c1b15177024fe.r2.dev/public/projects/agni.png', approvalStatus: 'review-required' },
-  { id: 'altair-card-render', projectId: 'altair', src: 'https://pub-5e90a2f5e8c44905a47c1b15177024fe.r2.dev/public/projects/altair.png', approvalStatus: 'review-required' },
-  { id: 'rayquaza-card-render', projectId: 'rayquaza', src: 'https://pub-5e90a2f5e8c44905a47c1b15177024fe.r2.dev/public/projects/ray.png', approvalStatus: 'review-required' },
-  { id: 'phoenix-card-render', projectId: 'phoenix', src: 'https://pub-5e90a2f5e8c44905a47c1b15177024fe.r2.dev/public/projects/pheo.png', approvalStatus: 'review-required' },
-  { id: 'arya-card-render', projectId: 'arya', src: 'https://pub-5e90a2f5e8c44905a47c1b15177024fe.r2.dev/public/projects/arya.png', approvalStatus: 'review-required' },
-  { id: 'vyom-card-render', projectId: 'vyom', src: 'https://pub-5e90a2f5e8c44905a47c1b15177024fe.r2.dev/public/projects/vyom.png', approvalStatus: 'review-required' },
-  { id: 'vayuvega-detail-render', projectId: 'vayuvega', src: 'https://ik.imagekit.io/wns4q4r9n2/Projects/Renders/vayuvega_Uo8rkzyzy.png?updatedAt=1753918489502', approvalStatus: 'review-required' },
-  { id: 'agniastra-detail-render', projectId: 'agniastra', src: 'https://ik.imagekit.io/wns4q4r9n2/Projects/Renders/rocket%20render%20thrustmit_TNOILvtU5.png?updatedAt=1753908331004', approvalStatus: 'review-required' },
-  { id: 'altair-detail-render', projectId: 'altair', src: 'https://ik.imagekit.io/wns4q4r9n2/Projects/Renders/altair_IoG2kLg-73.png?updatedAt=1753914870160', approvalStatus: 'review-required' },
-  { id: 'rayquaza-detail-render', projectId: 'rayquaza', src: 'https://ik.imagekit.io/wns4q4r9n2/Projects/Renders/rayquaza_2-xs2pG3B.png?updatedAt=1753914869235', approvalStatus: 'review-required' },
-  { id: 'phoenix-detail-render', projectId: 'phoenix', src: 'https://ik.imagekit.io/wns4q4r9n2/Projects/Renders/phoenix_8Nh7jG9bA_8isaJXVLu.png?updatedAt=1753914869369', approvalStatus: 'review-required' },
-  { id: 'arya-detail-render', projectId: 'arya', src: 'https://ik.imagekit.io/wns4q4r9n2/Projects/Renders/arya_K-kwONsP_.png?updatedAt=1753914869619', approvalStatus: 'review-required' },
-  { id: 'vyom-detail-render', projectId: 'vyom', src: 'https://ik.imagekit.io/wns4q4r9n2/Projects/Renders/vyom_hcjagHclU_JJM559muPW.png?updatedAt=1753914869355', approvalStatus: 'review-required' }
-];
+const projectRenderSizes = {
+  vayuvega: [1379, 129],
+  agniastra: [1372, 125],
+  altair: [1390, 209],
+  rayquaza: [533, 66],
+  phoenix: [745, 87],
+  arya: [1355, 187],
+  vyom: [1381, 319]
+};
+
+export function getProjectArchiveMedia(id) {
+  if (!Object.hasOwn(projectRenderSizes, id)) return null;
+  const [width, height] = projectRenderSizes[id];
+  return {
+    patch: `/project-images/${id}-card.webp`,
+    render: { src: `/project-images/${id}-detail.webp`, width, height }
+  };
+}
+
 // Static, non-technical posters used until client-approved renders/models are supplied.
 export const staticPosters = [
   {

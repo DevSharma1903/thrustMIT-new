@@ -2,7 +2,7 @@ import { useLayoutEffect, useRef } from 'react';
 import gsap from 'gsap';
 import { ArrowLeft, ArrowRight, FileText } from 'lucide-react';
 import { getArchivedProject } from '../data/projects.js';
-import { vayuvegaStudyPoster } from '../data/media.js';
+import { getProjectArchiveMedia, vayuvegaStudyPoster } from '../data/media.js';
 import { projectDetailContent } from '../data/site.js';
 import { projectsIndexPath } from '../projectArchiveRoute.js';
 import KineticHeading from './KineticHeading.jsx';
@@ -85,6 +85,7 @@ const ProjectDetail = ({ projectId, onBackToArchive, onOpenInquiry }) => {
   const project = getArchivedProject(projectId);
   if (!project) return null;
 
+  const render = getProjectArchiveMedia(project.id)?.render;
   const specifications = project.metrics.filter(([label]) => !headlineMetrics.has(label));
   const hasCadStudy = project.id === 'vayuvega';
   const backToArchive = (event) => {
@@ -109,6 +110,12 @@ const ProjectDetail = ({ projectId, onBackToArchive, onOpenInquiry }) => {
       </header>
 
       <FlightMetrics key={project.id} project={project} />
+
+      {render && (
+        <figure className="section-frame project-archive-render">
+          <img {...render} alt={`${project.name} rocket render`} loading="lazy" decoding="async" />
+        </figure>
+      )}
 
       <section id="project-overview" className="section-frame project-overview" aria-labelledby="project-overview-title">
         <div className="project-overview-story">
@@ -144,6 +151,7 @@ const ProjectDetail = ({ projectId, onBackToArchive, onOpenInquiry }) => {
           </figure>
         )}
       </section>
+
 
       {hasCadStudy && <VayuvegaStudy />}
 

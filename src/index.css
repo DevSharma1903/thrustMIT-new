@@ -1742,6 +1742,11 @@ a.sponsor-cell:hover {
   gap: clamp(0.75rem, 2vh, 1.35rem);
   max-width: 100%;
 }
+.sticky-project-card-patch {
+  width: 4.5rem;
+  aspect-ratio: 1;
+  object-fit: contain;
+}
 .sticky-project-card-date {
   margin: 0;
   color: #efaa83;
@@ -1793,6 +1798,18 @@ a.sponsor-cell:hover {
   }
 }
 
+.project-archive-render {
+  width: min(48rem, calc(100% - var(--page-gutter) * 2));
+  aspect-ratio: 4 / 1;
+  display: grid;
+  place-items: center;
+  margin-block: clamp(1.5rem, 5vw, 4rem) 0;
+}
+.project-archive-render img {
+  width: 100%;
+  height: auto;
+  max-width: 100%;
+}
 .project-detail-page {
   color: var(--ink-primary);
   background: #090a0c;

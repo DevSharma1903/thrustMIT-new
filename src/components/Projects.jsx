@@ -1,3 +1,4 @@
+import { getProjectArchiveMedia } from '../data/media.js';
 ﻿import { StickyScrollCards } from './ui/sticky-scroll-cards.jsx';
 import { archivedProjects } from '../data/projects.js';
 import { projectsIndexDescription, projectsIndexPath, projectsIndexTitle } from '../projectArchiveRoute.js';
@@ -5,6 +6,7 @@ import { projectsIndexDescription, projectsIndexPath, projectsIndexTitle } from 
 const projectCards = archivedProjects.map((project) => ({
   id: project.id,
   name: project.name,
+  image: getProjectArchiveMedia(project.id)?.patch,
   date: project.seasonLabel || null,
   apogee: project.metrics.find(([label]) => label === 'Apogee')?.[1] || null,
   href: `${projectsIndexPath}/${project.id}`,

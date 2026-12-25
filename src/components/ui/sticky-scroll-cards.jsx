@@ -43,6 +43,7 @@ function StackCard({
         >
           <div className="sticky-project-card-orbit" aria-hidden="true" />
           <div className="sticky-project-card-content">
+            {card.image && <img className="sticky-project-card-patch" src={card.image} alt="" loading="lazy" decoding="async" />}
             {card.date && <p className="sticky-project-card-date">{card.date}</p>}
             <h2 className="sticky-project-card-name">{card.name}</h2>
             {card.apogee && (
