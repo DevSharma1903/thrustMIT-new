@@ -53,79 +53,60 @@ export const sponsors = [
 
 // Existing public package copy. Amounts and benefits require client verification.
 export const sponsorshipTiers = [
-    {
-      name: 'Subsonic Partner',
-      color: 'blue',
-      gradient: 'from-blue-600 to-blue-800',
-      glow: 'shadow-blue-600/50',
-      deliverables: [
-        'Logo on Website Sponsors Page',
-        'Individual Social Media Thank You Post',
-        'Logo on Team T-Shirts / Apparel: Small',
-        'Logo on Competition Banners: Small',
-        'Logo on Rocket: Small'
-      ],
-      price: '₹20k – ₹50k',
-      description: 'Start your journey with us'
-    },
-    {
-      name: 'Transonic Partner',
-      color: 'blue',
-      gradient: 'from-blue-600 to-blue-800',
-      glow: 'shadow-blue-600/50',
-      deliverables: [
-        'Logo on Website Sponsors Page',
-        'Individual Social Media Thank You Post',
-        'Logo Placement on Livestream Overlay',
-        'Dedicated Blog Post and Collaboration Instagram Reel',
-        'Logo on Team T-Shirts / Apparel: Medium',
-        'Logo on Competition Banners: Medium',
-        'Logo on Rocket: Medium'
-      ],
-      price: '₹50k – ₹1L',
-      description: 'Breaking the sound barrier of innovation',
-      featured: true,
-      premium: true
-    },
-    {
-      name: 'Supersonic Partner',
-      color: 'blue',
-      gradient: 'from-blue-600 to-blue-800',
-      glow: 'shadow-blue-600/50',
-      deliverables: [
-        'Logo on Website Sponsors Page',
-        'Individual Social Media Thank You Post',
-        'Logo Placement on Livestream Overlay',
-        'Dedicated Blog Post and Collaboration Instagram Reel',
-        'LinkedIn Article / Post Mention',
-        'Logo on Team T-Shirts / Apparel: Large',
-        'Logo on Competition Banners: Large',
-        'Logo on Rocket: Large',
-        'Featured in Project Video / Team Documentary',
-        '"Presented By" Tagline in Project Videos'
-      ],
-      price: '₹1L+',
-      description: 'Accelerating beyond expectations'
-    },
-    {
-      name: 'Travel Partner',
-      color: 'purple',
-      gradient: 'from-purple-600 to-purple-800',
-      glow: 'shadow-purple-600/50',
-      deliverables: [
-        'Logo on Website Sponsors Page',
-        'Individual Social Media Thank You Post',
-        'Logo Placement on Livestream Overlay',
-        'Dedicated Blog Post and Collaboration Instagram Reel',
-        'LinkedIn Article / Post Mention',
-        'Logo on Team T-Shirts / Apparel: Large',
-        'Logo on Competition Banners: Large',
-        'Logo on Rocket: Large',
-        'Featured in Project Video / Team Documentary',
-        '"Presented By" Tagline in Project Videos',
-        '"Official Partner" Mention in Public Events'
-      ],
-      price: 'Custom Package',
-      description: 'Complete partnership experience'
-    }
-  ];
+  {
+    name: 'Subsonic Partner',
+    deliverables: [
+      'Logo on website',
+      'Shoutout on socials',
+      'Logo on team apparel (S)',
+      'Logo on banners (S)',
+      'Logo on rocket (S)'
+    ],
+    price: '₹20K – ₹50K'
+  },
+  {
+    name: 'Transonic Partner',
+    featured: true,
+    deliverables: [
+      'Logo on website',
+      'Shoutout on socials',
+      'Logo on team apparel (M)',
+      'Logo on banners (M)',
+      'Logo on rocket (M)',
+      'Logo on livestream',
+      'Dedicated Insta reel'
+    ],
+    price: '₹50K – ₹1L'
+  },
+  {
+    name: 'Supersonic Partner',
+    deliverables: [
+      'Logo on website',
+      'Shoutout on socials',
+      'Logo on team apparel (L)',
+      'Logo on banners (L)',
+      'Logo on rocket (L)',
+      'Logo on livestream',
+      'Dedicated Insta reel',
+      '“Presented by” tagline in videos',
+      'Feature in team documentary'
+    ],
+    price: '₹1L+'
+  },
+  {
+    name: 'Travel Partner',
+    deliverables: [
+      'Official partner mention',
+      'Logo on website',
+      'Shoutout on socials',
+      'Logo on team apparel (L)',
+      'Logo on banners (L)',
+      'Logo on rocket (L)',
+      'Logo on livestream',
+      'Dedicated Insta reel',
+      '“Presented by” tagline in videos',
+      'Feature in team documentary'
+    ],
+    price: 'Custom Package'
+  }
+];

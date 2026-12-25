@@ -1,29 +1,21 @@
-import { teamMembers, teamSections } from '../data/team.js';
+import { currentTeamMembers, teamSections } from '../data/team.js';
 import { routeContent } from '../data/site.js';
+import PersonCard from './PersonCard.jsx';
 import PageHeader from './PageHeader.jsx';
-import Reveal from './Reveal.jsx';
 
 const Team = ({ onNavigate }) => (
   <div className="inner-page team-page">
     <PageHeader {...routeContent.team} />
-      <section className="section-frame inner-index-section" aria-label="Existing public team roster">
-        <p className="profile-review-note">Profiles are adapted from the existing public roster; current membership and role details are awaiting team review.</p>
+    <section className="section-frame inner-index-section" aria-label="Team roster">
       {teamSections.map((section) => {
-        const members = teamMembers.filter((member) => member.tag === section.tag);
+        const members = currentTeamMembers.filter((member) => member.tag === section.tag);
         if (!members.length) return null;
         return (
           <section className="team-group" key={section.tag}>
-            <div className="team-group-heading">
-              <h2>{section.title}</h2>
-              <span className="team-count">{members.length} {routeContent.team.recordCount.toLowerCase()}</span>
-            </div>
-            <div className="team-grid">
+            <h2 className="team-group-heading">{section.title}</h2>
+            <div className="people-card-grid">
               {members.map((member, memberIndex) => (
-                <Reveal as="article" key={member.id} className="team-card" delay={Math.min(memberIndex, 8) * 0.035}>
-                  <div className="team-card-image"><img src={member.image} alt="" loading="lazy" /></div>
-                  <div className="team-card-copy"><h3>{member.name}</h3><p>{member.role}</p></div>
-                  <span className="team-card-tag">{section.title}</span>
-                </Reveal>
+                <PersonCard key={member.id} member={member} title={member.role} eager={section.tag === 'leader' && memberIndex < 4} />
               ))}
             </div>
           </section>

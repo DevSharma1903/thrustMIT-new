@@ -1,29 +1,12 @@
-import { ArrowUpRight } from 'lucide-react';
 import { heroLogo } from '../data/media.js';
-import { siteInfo } from '../data/site.js';
+import { shellContent, siteInfo, siteNavigation } from '../data/site.js';
 
-const Footer = ({ onNavigate, onOpenInquiry, compact, showSupportCta = true }) => {
+const Footer = ({ onNavigate, onOpenInquiry, showSupportCta = true }) => {
   const navigate = (event, href) => {
     if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey || event.button !== 0) return;
     event.preventDefault();
     onNavigate(href);
   };
-
-  if (compact) {
-    return (
-      <footer className="site-footer site-footer--compact">
-        <div className="compact-footer-inner page-shell">
-          <a href="/" onClick={(event) => navigate(event, '/')} className="footer-wordmark" aria-label={`${siteInfo.name} home`}>
-            <img className="brand-logo" {...heroLogo} alt="" />
-          </a>
-          <nav className="compact-footer-links" aria-label="Footer navigation">
-            <a href="/projects" onClick={(event) => navigate(event, '/projects')}>Projects</a>
-            <button id="contact" type="button" onClick={onOpenInquiry}>Contact</button>
-          </nav>
-        </div>
-      </footer>
-    );
-  }
 
   return (
     <footer className="site-footer">
@@ -33,9 +16,9 @@ const Footer = ({ onNavigate, onOpenInquiry, compact, showSupportCta = true }) =
             <span className="section-eyebrow">Work with us</span>
             <h2>Interested in supporting the team?</h2>
           </div>
-          <button className="pill-button pill-button-accent" type="button" onClick={onOpenInquiry}>
-            Get in touch <ArrowUpRight size={16} aria-hidden="true" />
-          </button>
+          <a className="pill-button pill-button-accent" href="/sponsorship" onClick={(event) => navigate(event, '/sponsorship')}>
+            View sponsorship packages
+          </a>
         </div>
       )}
 
@@ -47,20 +30,13 @@ const Footer = ({ onNavigate, onOpenInquiry, compact, showSupportCta = true }) =
           <p>{siteInfo.descriptor}<br />{siteInfo.affiliation}</p>
         </div>
 
-        <nav aria-label="Footer navigation" className="footer-links">
+        <nav aria-label={shellContent.footerNavigationLabel} className="footer-links">
           <h3>Navigate</h3>
-          <a href="/team" onClick={(event) => navigate(event, '/team')}>Team</a>
-          <a href="/alumni" onClick={(event) => navigate(event, '/alumni')}>Alumni</a>
-          <a href="/join" onClick={(event) => navigate(event, '/join')}>Join</a>
-          <a href="/blog" onClick={(event) => navigate(event, '/blog')}>Journal</a>
-          <a href="/gallery" onClick={(event) => navigate(event, '/gallery')}>Gallery</a>
-        </nav>
-
-        <nav aria-label="Project archive" className="footer-links">
-          <h3>Projects</h3>
-          <a href="/projects" onClick={(event) => navigate(event, '/projects')}>Project archive</a>
-          <a href="/projects/varuna" onClick={(event) => navigate(event, '/projects/varuna')}>Varuna</a>
-          <a href="/projects/vayuvega" onClick={(event) => navigate(event, '/projects/vayuvega')}>Vayuvega</a>
+          <ul>
+            {siteNavigation.map(({ label, href }) => (
+              <li key={href}><a href={href} onClick={(event) => navigate(event, href)}>{label}</a></li>
+            ))}
+          </ul>
         </nav>
 
         <div id="contact" className="footer-contact">

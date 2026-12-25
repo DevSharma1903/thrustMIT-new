@@ -54,6 +54,13 @@ export const routeSeo = {
     '/og/gallery.png',
     'thrustMIT image archive editorial preview'
   ),
+  '/sponsorship': page(
+    'Sponsorship | thrustMIT',
+    'Explore thrustMIT sponsorship packages, contribution ranges, and partner benefits.',
+    '/sponsorship',
+    '/og/sponsorship.png',
+    'thrustMIT sponsorship packages'
+  ),
   '/404': page(
     'Page Not Found — thrustMIT',
     'This address does not match a public thrustMIT page. Use the shared navigation to find a core page.',

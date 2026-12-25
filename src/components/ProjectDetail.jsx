@@ -1,4 +1,4 @@
-import { useEffect, useRef } from 'react';
+import { useLayoutEffect, useRef } from 'react';
 import gsap from 'gsap';
 import { ArrowLeft, ArrowRight, FileText } from 'lucide-react';
 import { getArchivedProject } from '../data/projects.js';
@@ -14,19 +14,23 @@ function FlightMetrics({ project }) {
   const bandRef = useRef(null);
   const featured = project.metrics.filter(([label]) => headlineMetrics.has(label));
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     const band = bandRef.current;
     if (!band || !('IntersectionObserver' in window)) return undefined;
+    const figures = [...band.querySelectorAll('[data-flight-value]')];
+    figures.forEach(figure => { figure.style.visibility = 'hidden'; });
     let context;
     const observer = new IntersectionObserver(([entry]) => {
       if (!entry.isIntersecting) return;
       observer.disconnect();
       context = gsap.context(() => {
-        const figures = [...band.querySelectorAll('[data-flight-value]')];
         figures.forEach((figure, index) => {
           const value = figure.dataset.flightValue;
           const match = value.match(/^([\d,.]+)(.*)$/);
-          if (!match) return;
+          if (!match) {
+            figure.style.visibility = '';
+            return;
+          }
           const [, digits, unit] = match;
           const precision = digits.split('.')[1]?.length ?? 0;
           const format = new Intl.NumberFormat('en-US', {
@@ -34,22 +38,28 @@ function FlightMetrics({ project }) {
             maximumFractionDigits: precision
           });
           const counter = { amount: 0 };
-          figure.textContent = format.format(0) + unit;
           gsap.to(counter, {
             amount: Number(digits.replaceAll(',', '')),
             duration: 0.72,
             delay: index * 0.06,
             ease: 'power3.out',
-            onUpdate: () => { figure.textContent = format.format(counter.amount) + unit; },
+            onUpdate: () => {
+              figure.textContent = format.format(counter.amount) + unit;
+              figure.style.visibility = '';
+            },
             onComplete: () => { figure.textContent = value; }
           });
         });
       }, band);
-    }, { threshold: 0.65 });
+    }, { threshold: 0.08 });
     observer.observe(band);
     return () => {
       observer.disconnect();
       context?.revert();
+      figures.forEach((figure) => {
+        figure.style.visibility = '';
+        figure.textContent = figure.dataset.flightValue;
+      });
     };
   }, [project]);
 
@@ -71,7 +81,7 @@ function FlightMetrics({ project }) {
   );
 }
 
-const ProjectDetail = ({ projectId, onNavigate, onOpenInquiry }) => {
+const ProjectDetail = ({ projectId, onBackToArchive, onOpenInquiry }) => {
   const project = getArchivedProject(projectId);
   if (!project) return null;
 
@@ -80,7 +90,7 @@ const ProjectDetail = ({ projectId, onNavigate, onOpenInquiry }) => {
   const backToArchive = (event) => {
     if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
     event.preventDefault();
-    onNavigate(projectsIndexPath);
+    onBackToArchive();
   };
 
   return (

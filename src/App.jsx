@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import Lenis from 'lenis';
 import Header from './components/Header.jsx';
 import Footer from './components/Footer.jsx';
@@ -7,6 +7,7 @@ import Team from './components/Team.jsx';
 import Alumni from './components/Alumni.jsx';
 import JoinTeam from './components/JoinTeam.jsx';
 import Blog from './components/Blog.jsx';
+import SponsorshipTiers from './components/SponsorshipTiers.jsx';
 import GalleryPage from './components/GalleryPage.jsx';
 import ProjectDetail from './components/ProjectDetail.jsx';
 import Projects from './components/Projects.jsx';
@@ -30,6 +31,7 @@ const resolveRoute = (path) => {
     '/join': 'join',
     '/blog': 'blog',
     '/gallery': 'gallery',
+    '/sponsorship': 'sponsorship',
     '/404': 'not-found'
   };
   if (routes[normalizedPath]) return { page: routes[normalizedPath], path: normalizedPath };
@@ -51,6 +53,9 @@ const App = () => {
   const [menuOpen, setMenuOpen] = useState(false);
   const [inquiryOpen, setInquiryOpen] = useState(false);
   const lenisRef = useRef(null);
+  const archivePosition = useRef(0);
+  const nextArchivePosition = useRef(0);
+  const inProjectArchive = route.page === 'projects' || route.page === 'project-detail';
   const rafRef = useRef(0);
   const lockReasonsRef = useRef(new Set());
   const originalOverflowRef = useRef('');
@@ -119,16 +124,42 @@ const App = () => {
     };
   }, []);
 
+  useLayoutEffect(() => {
+    if (!inProjectArchive || !('scrollRestoration' in window.history)) return undefined;
+    const previous = window.history.scrollRestoration;
+    window.history.scrollRestoration = 'manual';
+    return () => { window.history.scrollRestoration = previous; };
+  }, [inProjectArchive]);
+
+  useLayoutEffect(() => {
+    if (route.page !== 'projects') return undefined;
+    const position = nextArchivePosition.current;
+    const restore = () => {
+      // The detail page was shorter. Refresh Lenis's cached scroll limit
+      // against the mounted archive before restoring the full offset.
+      window.scrollTo({ top: position, behavior: 'instant' });
+      lenisRef.current?.resize();
+      lenisRef.current?.scrollTo(position, { immediate: true, force: true });
+    };
+    restore();
+    const frame = window.requestAnimationFrame(restore);
+    return () => window.cancelAnimationFrame(frame);
+  }, [route]);
+
   useEffect(() => {
     const handlePopState = () => {
-      setRoute(resolveRoute(window.location.pathname));
+      const nextRoute = resolveRoute(window.location.pathname);
+      if (nextRoute.page === 'projects') {
+        nextArchivePosition.current = window.history.state?.archivePosition ?? (route.page === 'project-detail' ? archivePosition.current : 0);
+      }
+      setRoute(nextRoute);
       setPendingSection(window.location.hash.slice(1));
       setSelectedAlumniYear(null);
       setMenuOpen(false);
     };
     window.addEventListener('popstate', handlePopState);
     return () => window.removeEventListener('popstate', handlePopState);
-  }, []);
+  }, [route.page]);
 
   useEffect(() => {
     if (!pendingSection) return;
@@ -136,6 +167,11 @@ const App = () => {
       const studyPath = '/projects/vayuvega';
       window.history.replaceState({}, '', `${studyPath}#cad-study`);
       setRoute(resolveRoute(studyPath));
+      return;
+    }
+    if (route.page === 'home' && pendingSection === 'contact') {
+      setInquiryOpen(true);
+      setPendingSection('');
       return;
     }
     const section = document.getElementById(pendingSection);
@@ -154,17 +190,33 @@ const App = () => {
   const navigate = useCallback((href, options = {}) => {
     const target = new URL(href, window.location.origin);
     const nextRoute = resolveRoute(target.pathname);
+    const currentRoute = resolveRoute(window.location.pathname);
+    if (nextRoute.page === 'project-detail' && currentRoute.page !== 'project-detail') {
+      archivePosition.current = currentRoute.page === 'projects' ? window.scrollY : 0;
+      if (currentRoute.page === 'projects') {
+        window.history.replaceState({ ...window.history.state, archivePosition: archivePosition.current }, '');
+      }
+    }
+    if (nextRoute.page === 'projects') {
+      nextArchivePosition.current = currentRoute.page === 'project-detail' ? archivePosition.current : 0;
+    }
     if (options.alumniYear) setSelectedAlumniYear(options.alumniYear);
     else if (nextRoute.page !== 'alumni') setSelectedAlumniYear(null);
-    window.history.pushState({}, '', `${target.pathname}${target.hash}`);
+    const fromProjectArchive = currentRoute.page === 'projects' && nextRoute.page === 'project-detail';
+    window.history.pushState({ fromProjectArchive }, '', `${target.pathname}${target.hash}`);
     setRoute(nextRoute);
     setMenuOpen(false);
     setPendingSection(target.hash.slice(1));
-    if (!target.hash) {
+    if (!target.hash && nextRoute.page !== 'projects') {
       if (lenisRef.current) lenisRef.current.scrollTo(0, { immediate: true });
       else window.scrollTo({ top: 0, behavior: 'instant' });
     }
   }, []);
+
+  const returnToArchive = useCallback(() => {
+    if (window.history.state?.fromProjectArchive) window.history.back();
+    else navigate(projectsIndexPath);
+  }, [navigate]);
 
   const openInquiry = useCallback(() => {
     setMenuOpen(false);
@@ -183,7 +235,8 @@ const App = () => {
       case 'join': return <JoinTeam onNavigate={navigate} onOpenInquiry={openInquiry} />;
       case 'blog': return <Blog />;
       case 'gallery': return <GalleryPage />;
-      case 'project-detail': return <ProjectDetail projectId={route.projectId} onNavigate={navigate} onOpenInquiry={openInquiry} />;
+      case 'sponsorship': return <SponsorshipTiers onOpenInquiry={openInquiry} />;
+      case 'project-detail': return <ProjectDetail projectId={route.projectId} onBackToArchive={returnToArchive} onOpenInquiry={openInquiry} />;
       default: return <NotFoundPage onNavigate={navigate} />;
     }
   };
@@ -199,7 +252,7 @@ const App = () => {
         onOpenInquiry={openInquiry}
       />
       <main id="main-content" className="site-main" tabIndex="-1">{renderPage()}</main>
-      {route.page !== 'projects' && <Footer onNavigate={navigate} onOpenInquiry={openInquiry} compact={route.page === 'home'} showSupportCta={route.page !== 'project-detail'} />}
+      {route.page !== 'home' && <Footer onNavigate={navigate} onOpenInquiry={openInquiry} showSupportCta={route.page !== 'project-detail' && route.page !== 'sponsorship'} />}
       <NavMenu open={menuOpen} onClose={() => setMenuOpen(false)} onNavigate={navigate} onOpenInquiry={openInquiry} />
       <RequestModal open={inquiryOpen} onClose={closeInquiry} stopScroll={stopScroll} startScroll={startScroll} />
     </div>

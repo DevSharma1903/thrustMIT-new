@@ -1,18 +1,7 @@
 import { useEffect, useRef } from 'react';
 import { X } from 'lucide-react';
 import { heroLogo } from '../data/media.js';
-import { siteInfo } from '../data/site.js';
-
-const items = [
-  { label: 'Home', href: '/' },
-  { label: 'Projects', href: '/projects' },
-  { label: 'Subsystems', href: '/subsystems/aerodynamics' },
-  { label: 'Team', href: '/team' },
-  { label: 'Alumni', href: '/alumni' },
-  { label: 'Journal', href: '/blog' },
-  { label: 'Gallery', href: '/gallery' },
-  { label: 'Join', href: '/join' }
-];
+import { siteInfo, siteNavigation } from '../data/site.js';
 
 const NavMenu = ({ open, onClose, onNavigate, onOpenInquiry }) => {
   const closeRef = useRef(null);
@@ -62,9 +51,8 @@ const NavMenu = ({ open, onClose, onNavigate, onOpenInquiry }) => {
         </div>
         <div className="nav-menu-content">
           <div className="nav-menu-list">
-            {items.map((item, index) => (
+            {siteNavigation.map((item, index) => (
               <a key={item.label} href={item.href} onClick={(event) => handleNavigate(event, item.href)} style={{ '--menu-index': index }}>
-                <span>{String(index + 1).padStart(2, '0')}</span>
                 <strong>{item.label}</strong>
               </a>
             ))}

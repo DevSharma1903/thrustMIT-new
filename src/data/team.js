@@ -1,11 +1,11 @@
-// Current team roster migrated from the existing public team page.
-export const teamMembers = [
+// Public roster and alumni records from the current website.
+const teamMembers = [
     {
       id: 1,
       name: 'Shaunak Purkayastha',
       role: 'Team Leader',
       tag: 'leader',
-      image: 'https://pub-5e90a2f5e8c44905a47c1b15177024fe.r2.dev/public/team/shaunak.webp',
+      image: '/portraits/8b72badab0b0bd34.webp',
       socials: {
         linkedin: 'https://www.linkedin.com/in/shaunakpurkayastha/?originalSubdomain=in',
         email: 'shaunakp1709@gmail.com'
@@ -16,7 +16,7 @@ export const teamMembers = [
       name: 'Anushka Prabhutendolkar',
       role: 'Team Manager',
       tag: 'leader',
-      image: 'https://pub-5e90a2f5e8c44905a47c1b15177024fe.r2.dev/public/team/anushka.webp',
+      image: '/portraits/cfee0657f88ee71a.webp',
       socials: {
         github: 'https://github.com/asprcode',
         email: 'anushkaprabhutendolkar@gmail.com'
@@ -27,7 +27,7 @@ export const teamMembers = [
       name: 'Shaurya Mittal',
       role: 'Head of Aerodynamics',
       tag: 'aero',
-      image: 'https://pub-5e90a2f5e8c44905a47c1b15177024fe.r2.dev/public/team/shaurya.webp',
+      image: '/portraits/db10ef3ac7faa153.webp',
       socials: {
         linkedin: 'https://www.linkedin.com/in/shaurya-mittal-744483291/?utm_source=share&utm_campaign=share_via&utm_content=profile&utm_medium=android_app',
         github: 'https://github.com/extorc',
@@ -39,7 +39,7 @@ export const teamMembers = [
       name: 'Samrudh Raja',
       role: 'Head of Recovery',
       tag: 'aero',
-      image: 'https://pub-5e90a2f5e8c44905a47c1b15177024fe.r2.dev/public/team/samrudh.webp',
+      image: '/portraits/8c549e08473ba259.webp',
       socials: {
         linkedin: 'https://www.linkedin.com/in/samrudh-raja-53657728b/',
         email: 'samrudh2204@gmail.com'
@@ -50,7 +50,7 @@ export const teamMembers = [
       name: 'Sanskruti Ginde',
       role: 'Head of Avionics',
       tag: 'avionics',
-      image: 'https://pub-5e90a2f5e8c44905a47c1b15177024fe.r2.dev/public/team/sanskruti.webp',
+      image: '/portraits/3d62eb137669da26.webp',
       socials: {
         linkedin: 'https://www.linkedin.com/in/sanskruti-ginde-a512602b2/',
         email: 'sanskrutiginde@gmail.com'
@@ -61,7 +61,7 @@ export const teamMembers = [
       name: 'Dhruv Phalod',
       role: 'Head of Ground Systems',
       tag: 'avionics',
-      image: 'https://pub-5e90a2f5e8c44905a47c1b15177024fe.r2.dev/public/team/dhruvp.webp',
+      image: '/portraits/77bac91350f3e45a.webp',
       socials: {
         linkedin: 'https://www.linkedin.com/in/dhruv-phalod-b75a51282/',
         github: 'https://github.com/D-Coder-42',
@@ -73,7 +73,7 @@ export const teamMembers = [
       name: 'Krishanu Dey',
       role: 'Senior Member',
       tag: 'avionics',
-      image: 'https://pub-5e90a2f5e8c44905a47c1b15177024fe.r2.dev/public/team/krishanu.webp',
+      image: '/portraits/fcfe598806fc86d0.webp',
       socials: {
         linkedin: 'https://www.linkedin.com/in/krishanu-dey-976892275/',
         github: 'https://github.com/krishanu-170605',
@@ -85,7 +85,7 @@ export const teamMembers = [
       name: 'Shawn Chris D Silva',
       role: 'Senior Member',
       tag: 'avionics',
-      image: 'https://pub-5e90a2f5e8c44905a47c1b15177024fe.r2.dev/public/team/shawn.webp',
+      image: '/portraits/e0cbe429e3978e49.webp',
       socials: {
         linkedin: 'https://www.linkedin.com/in/shawn-chris-d-silva-12960a20b/?utm_source=share&utm_campaign=share_via&utm_content=profile&utm_medium=ios_app',
         github: 'https://github.com/sirdeeznuts',
@@ -97,7 +97,7 @@ export const teamMembers = [
       name: 'Vanshdeep Trivedi',
       role: 'Senior Member',
       tag: 'avionics',
-      image: 'https://pub-5e90a2f5e8c44905a47c1b15177024fe.r2.dev/public/team/vansh.webp',
+      image: '/portraits/abf55ab7f54f6f9e.webp',
       socials: {
         linkedin: 'https://www.linkedin.com/in/vanshdeep-trivedi-8108ab288/',
         github: 'https://github.com/Vel0c1ty04',
@@ -109,7 +109,7 @@ export const teamMembers = [
       name: 'Mutra Sai Tharun',
       role: 'Head of Payload',
       tag: 'payload',
-      image: 'https://pub-5e90a2f5e8c44905a47c1b15177024fe.r2.dev/public/team/tharun.webp',
+      image: '/portraits/6cef1c39bcfc63a0.webp',
       socials: {
         github: 'https://github.com/Tharun22122005',
         email: 'mst.tharun39@gmail.com'
@@ -120,7 +120,7 @@ export const teamMembers = [
       name: 'Adi Narayan',
       role: 'Senior Member',
       tag: 'payload',
-      image: 'https://pub-5e90a2f5e8c44905a47c1b15177024fe.r2.dev/public/team/adi.webp',
+      image: '/portraits/46cec68f902645ff.webp',
       socials: {
         linkedin: 'https://www.linkedin.com/in/adi-narayan-059ab8241/?utm_source=share&utm_campaign=share_via&utm_content=profile&utm_medium=android_app',
         github: 'https://github.com/Adi-Narayan',
@@ -132,7 +132,7 @@ export const teamMembers = [
       name: 'Rudra Rajpurohit',
       role: 'Senior Member',
       tag: 'payload',
-      image: 'https://pub-5e90a2f5e8c44905a47c1b15177024fe.r2.dev/public/team/rudra.webp',
+      image: '/portraits/20dae25da9be2518.webp',
       socials: {
         linkedin: 'https://www.linkedin.com/in/rajrudra06?utm_source=share&utm_campaign=share_via&utm_content=profile&utm_medium=ios_app',
         github: 'https://github.com/RajRudra06',
@@ -144,7 +144,7 @@ export const teamMembers = [
       name: 'Dhruv Jadhav',
       role: 'Head of Propulsion',
       tag: 'propulsion',
-      image: 'https://pub-5e90a2f5e8c44905a47c1b15177024fe.r2.dev/public/team/dhruvj.webp',
+      image: '/portraits/c0adb9eeb249b256.webp',
       socials: {
         linkedin: 'https://www.linkedin.com/in/dhruv-jadhav/',
         github: 'https://github.com/dhruv-jadhav',
@@ -156,7 +156,7 @@ export const teamMembers = [
       name: 'Varun PV',
       role: 'Senior Member',
       tag: 'propulsion',
-      image: 'https://pub-5e90a2f5e8c44905a47c1b15177024fe.r2.dev/public/team/varun.webp',
+      image: '/portraits/f826310273b3e0bf.webp',
       socials: {
         linkedin: 'https://www.linkedin.com/in/varun-pv-91b20628a',
         email: 'varunpv44@gmail.com'
@@ -167,7 +167,7 @@ export const teamMembers = [
       name: 'Tushit Chatterjee',
       role: 'Head of Structures',
       tag: 'structures',
-      image: 'https://pub-5e90a2f5e8c44905a47c1b15177024fe.r2.dev/public/team/tushit.webp',
+      image: '/portraits/f81741550d83eb62.webp',
       socials: {
         linkedin: 'https://www.linkedin.com/in/tushitchatterjee/?utm_source=share&utm_campaign=share_via&utm_content=profile&utm_medium=android_app',
         email: 'tushitchatterjee1@gmail.com'
@@ -178,7 +178,7 @@ export const teamMembers = [
       name: 'Avnish Kaur',
       role: 'Senior Member',
       tag: 'structures',
-      image: 'https://pub-5e90a2f5e8c44905a47c1b15177024fe.r2.dev/public/team/avnish.webp',
+      image: '/portraits/6d4125c8f1c7dd28.webp',
       socials: {
         linkedin: 'https://www.linkedin.com/in/avnish-kaur-77984a211/',
         email: 'kauravnish28@gmail.com'
@@ -189,7 +189,7 @@ export const teamMembers = [
       name: 'Vedant Totla',
       role: 'Head of Management',
       tag: 'management',
-      image: 'https://pub-5e90a2f5e8c44905a47c1b15177024fe.r2.dev/public/team/vedant.webp',
+      image: '/portraits/b6b341858eb68999.webp',
       socials: {
         linkedin: 'https://www.linkedin.com/in/vedant-totla-51a629223/?utm_source=share&utm_campaign=share_via&utm_content=profile&utm_medium=ios_app',
         email: 'totla.vedant1@gmail.com'
@@ -200,7 +200,7 @@ export const teamMembers = [
       name: 'Swaraa Sule',
       role: 'Senior Member',
       tag: 'management',
-      image: 'https://pub-5e90a2f5e8c44905a47c1b15177024fe.r2.dev/public/team/swaraa.webp',
+      image: '/portraits/a0ed26fe163acaa3.webp',
       socials: {
         linkedin: 'https://www.linkedin.com/in/swaraa-sule-814975228/?utm_source=share&utm_campaign=share_via&utm_content=profile&utm_medium=ios_app',
         email: 'swaraasule@gmail.com'
@@ -211,7 +211,7 @@ export const teamMembers = [
       name: 'Aayush Sinha',
       role: 'Senior Member',
       tag: 'management',
-      image: 'https://pub-5e90a2f5e8c44905a47c1b15177024fe.r2.dev/public/team/aayush.webp',
+      image: '/portraits/fccfa6018f2cffb7.webp',
       socials: {
         linkedin: 'https://www.linkedin.com/in/aayush-sinha-64a631202/?utm_source=share&utm_campaign=share_via&utm_content=profile&utm_medium=android_app',
         email: 'sinha.aayush.aayush@gmail.com'
@@ -222,7 +222,7 @@ export const teamMembers = [
       name: 'Shubhendu Arya',
       role: 'Senior Member',
       tag: 'management',
-      image: 'https://pub-5e90a2f5e8c44905a47c1b15177024fe.r2.dev/public/team/shubh.webp',
+      image: '/portraits/d9efadeec741559d.webp',
       socials: {
         linkedin: 'https://www.linkedin.com/in/shubhendu-arya-003041338/?utm_source=share&utm_campaign=share_via&utm_content=profile&utm_medium=android_app',
         email: 'Shubhenduarya96@gmail.com'
@@ -233,7 +233,7 @@ export const teamMembers = [
       name: 'Prasanna K',
       role: 'Senior Member',
       tag: 'management',
-      image: 'https://pub-5e90a2f5e8c44905a47c1b15177024fe.r2.dev/public/team/prasanna.webp',
+      image: '/portraits/9f761a0ac1526427.webp',
       socials: {
         linkedin: 'https://www.linkedin.com/in/prasanna-bhat-b259ba285/',
         github: 'https://github.com/Prasannakbhat123',
@@ -245,7 +245,7 @@ export const teamMembers = [
       name: 'Adithya M Adiga',
       role: 'Senior Member',
       tag: 'management',
-      image: 'https://pub-5e90a2f5e8c44905a47c1b15177024fe.r2.dev/public/team/adiga.webp',
+      image: '/portraits/e0030f64c0595010.webp',
       socials: {
         linkedin: 'https://www.linkedin.com/in/adithya-adiga-0b69a61ab/',
         github: 'https://github.com/adithya1107',
@@ -257,7 +257,7 @@ export const teamMembers = [
       name: 'Dr. Srinivas G',
       role: 'Faculty Advisor',
       tag: 'advisor',
-      image: 'https://ik.imagekit.io/shasta/thrustMIT_website/image_FKuk4PJIA.jpeg?ik-sdk-version=javascript-1.4.3&updatedAt=1667060881552',
+      image: '/portraits/9392f7a912e4c446.webp',
       socials: {
         linkedin: 'https://www.linkedin.com/in/srinivas-g-2652a341/?originalSubdomain=in',
         email: 'srinivas.g@manipal.edu'
@@ -266,9 +266,9 @@ export const teamMembers = [
     {
       id: 24,
       name: 'Jenna Ann Sonali Sreshta Shetty',
-      role: 'Junior Member',
+      role: 'Senior Member',
       tag: 'payload',
-      image: 'https://pub-5e90a2f5e8c44905a47c1b15177024fe.r2.dev/public/team/payload/jenna.webp',
+      image: '/portraits/64c130b5432e8726.webp',
       socials: {
         email: 'jenxtra06@gmail.com',
         github: 'https://github.com/JENX-5'
@@ -277,9 +277,9 @@ export const teamMembers = [
     {
       id: 25,
       name: 'Dev Sharma',
-      role: 'Junior Member',
+      role: 'Senior Member',
       tag: 'payload',
-      image: 'https://pub-5e90a2f5e8c44905a47c1b15177024fe.r2.dev/public/team/payload/dev.webp',
+      image: '/portraits/e2ab52d36c0e12d2.webp',
       socials: {
         email: 'devsharma.techinnovate@gmail.com',
         linkedin: 'https://www.linkedin.com/in/dev-sharma-092447316/',
@@ -289,9 +289,9 @@ export const teamMembers = [
     {
       id: 26,
       name: 'Yash Patidar',
-      role: 'Junior Member',
+      role: 'Senior Member',
       tag: 'avionics',
-      image: 'https://pub-5e90a2f5e8c44905a47c1b15177024fe.r2.dev/public/team/avionics/yash.webp',
+      image: '/portraits/430abb998a397960.webp',
       socials: {
         email: 'yashpatidar0718@gmail.com',
         linkedin: 'https://linkedin.com/in/pashyatidar/',
@@ -300,10 +300,10 @@ export const teamMembers = [
     },
     {
       id: 27,
-      name: 'Badampudi Mytreya',
-      role: 'Junior Member',
+      name: 'Mytreya Badampudi',
+      role: 'Senior Member',
       tag: 'avionics',
-      image: 'https://pub-5e90a2f5e8c44905a47c1b15177024fe.r2.dev/public/team/avionics/badampudi.webp',
+      image: '/portraits/00b37acac6661dd1.webp',
       socials: {
         email: 'badampudimytreya@gmail.com',
         linkedin: 'https://www.linkedin.com/in/mytreya-badampudi',
@@ -312,10 +312,10 @@ export const teamMembers = [
     },
     {
       id: 28,
-      name: 'Keshav H Nambiar',
-      role: 'Junior Member',
+      name: 'Keshav Harikrishnan Nambiar',
+      role: 'Senior Member',
       tag: 'propulsion',
-      image: 'https://pub-5e90a2f5e8c44905a47c1b15177024fe.r2.dev/public/team/mechanical/keshav.webp',
+      image: '/portraits/91beee7fea6321d4.webp',
       socials: {
         email: 'keshavnambiar2617@gmail.com',
         linkedin: 'https://www.linkedin.com/in/keshav-h-nambiar-752165264'
@@ -324,9 +324,9 @@ export const teamMembers = [
     {
       id: 29,
       name: 'Deepshikha Sarangi',
-      role: 'Junior Member',
+      role: 'Senior Member',
       tag: 'avionics',
-      image: 'https://pub-5e90a2f5e8c44905a47c1b15177024fe.r2.dev/public/team/avionics/deepshikha.webp',
+      image: '/portraits/7c16077b68474f86.webp',
       socials: {
         email: 'deepshikhasarangi13@gmail.com',
         github: 'https://github.com/deepshikhasarangi'
@@ -335,9 +335,9 @@ export const teamMembers = [
     {
       id: 30,
       name: 'Rishit Kulkarni',
-      role: 'Junior Member',
+      role: 'Head of Avionics',
       tag: 'avionics',
-      image: 'https://pub-5e90a2f5e8c44905a47c1b15177024fe.r2.dev/public/team/avionics/rishit.webp',
+      image: '/portraits/defb119c11c23f5f.webp',
       socials: {
         email: 'kulkarnirishit26@gmail.com',
         linkedin: 'https://www.linkedin.com/in/rishit-kulkarni-406018317/',
@@ -347,9 +347,9 @@ export const teamMembers = [
     {
       id: 31,
       name: 'Anshul Sekuri',
-      role: 'Junior Member',
+      role: 'Senior Member',
       tag: 'payload',
-      image: 'https://pub-5e90a2f5e8c44905a47c1b15177024fe.r2.dev/public/team/payload/anshul.webp',
+      image: '/portraits/783424394d797e4e.webp',
       socials: {
         email: 'anshul.sekuri@gmail.com',
         linkedin: 'https://www.linkedin.com/in/anshul-sekuri-10b3b02b6/',
@@ -358,10 +358,10 @@ export const teamMembers = [
     },
     {
       id: 32,
-      name: 'Sai Srinivas',
-      role: 'Junior Member',
+      name: 'Sai Srinivas Subramanyam Kipu',
+      role: 'Senior Member',
       tag: 'structures',
-      image: 'https://pub-5e90a2f5e8c44905a47c1b15177024fe.r2.dev/public/team/mechanical/sai.webp',
+      image: '/portraits/3959f0815b299519.webp',
       socials: {
         email: 'sairileck454@gmail.com',
         linkedin: 'https://www.linkedin.com/in/sai-srinivas-kaipa-745961375/?originalSubdomain=in'
@@ -370,9 +370,9 @@ export const teamMembers = [
     {
       id: 33,
       name: 'Prisha Banerjee',
-      role: 'Junior Member',
+      role: 'Senior Member',
       tag: 'management',
-      image: 'https://pub-5e90a2f5e8c44905a47c1b15177024fe.r2.dev/public/team/management/prisha.webp',
+      image: '/portraits/59d13cf4dce962f6.webp',
       socials: {
         email: 'prishaban09@gmail.com',
         linkedin: 'https://www.linkedin.com/in/prisha-banerjee-4138321ba/'
@@ -380,10 +380,10 @@ export const teamMembers = [
     },
     {
       id: 34,
-      name: 'Tejaswinee Gunjal',
-      role: 'Junior Member',
+      name: 'Tejaswinee Mahendra Gunjal',
+      role: 'Senior Member',
       tag: 'avionics',
-      image: 'https://pub-5e90a2f5e8c44905a47c1b15177024fe.r2.dev/public/team/avionics/tejaswinee.webp',
+      image: '/portraits/fba6dfab3b65ecd4.webp',
       socials: {
         email: 'tejaswinee2609@gmail.com',
         linkedin: 'https://www.linkedin.com/in/tejaswinee-gunjal-316055346/',
@@ -393,9 +393,9 @@ export const teamMembers = [
     {
       id: 35,
       name: 'Sanyukta Dutta',
-      role: 'Junior Member',
-      tag: 'avionics',
-      image: 'https://pub-5e90a2f5e8c44905a47c1b15177024fe.r2.dev/public/team/avionics/sanyukta.webp',
+      role: 'Team Manager',
+      tag: 'leader',
+      image: '/portraits/d5320f8e369201db.webp',
       socials: {
         email: 'sanyukta.dutta.05@gmail.com',
         linkedin: 'https://www.linkedin.com/in/sanyukta-dutta-312259329/',
@@ -405,9 +405,9 @@ export const teamMembers = [
     {
       id: 36,
       name: 'Arya Chatterjee',
-      role: 'Junior Member',
+      role: 'Senior Member',
       tag: 'management',
-      image: 'https://pub-5e90a2f5e8c44905a47c1b15177024fe.r2.dev/public/team/management/arya.webp',
+      image: '/portraits/b2fb16c99bfaf67a.webp',
       socials: {
         email: 'aryachatterjee8715@gmail.com'
       }
@@ -415,9 +415,9 @@ export const teamMembers = [
     {
       id: 37,
       name: 'Devansh Gupta',
-      role: 'Junior Member',
-      tag: 'structures',
-      image: 'https://pub-5e90a2f5e8c44905a47c1b15177024fe.r2.dev/public/team/mechanical/devansh.webp',
+      role: 'Team Leader',
+      tag: 'leader',
+      image: '/portraits/f7052d3f5b2abc65.webp',
       socials: {
         email: 'devanshgupta0505006@gmail.com',
         linkedin: 'https://www.linkedin.com/in/devansh-gupta-43b57830a/',
@@ -427,9 +427,9 @@ export const teamMembers = [
     {
       id: 38,
       name: 'Sudarsan D Naidu',
-      role: 'Junior Member',
+      role: 'Recovery Head',
       tag: 'aero',
-      image: 'https://pub-5e90a2f5e8c44905a47c1b15177024fe.r2.dev/public/team/mechanical/sudarshan.webp',
+      image: '/portraits/4e397a78db505e5d.webp',
       socials: {
         email: 'sdnaidu2007@gmail.com',
         linkedin: 'https://www.linkedin.com/in/sudarsan-d-naidu-897438383',
@@ -439,9 +439,9 @@ export const teamMembers = [
     {
       id: 39,
       name: 'Palak Chhaparwal',
-      role: 'Junior Member',
+      role: 'Senior Member',
       tag: 'payload',
-      image: 'https://pub-5e90a2f5e8c44905a47c1b15177024fe.r2.dev/public/team/payload/palak.webp',
+      image: '/portraits/15609ae38ec63933.webp',
       socials: {
         email: 'palakchhaparwal11@gmail.com',
         linkedin: 'https://www.linkedin.com/in/palak-chhaparwal-285953374',
@@ -451,9 +451,9 @@ export const teamMembers = [
     {
       id: 40,
       name: 'Akshat Richhariya',
-      role: 'Junior Member',
+      role: 'Head of Payload',
       tag: 'payload',
-      image: 'https://pub-5e90a2f5e8c44905a47c1b15177024fe.r2.dev/public/team/payload/akshat.webp',
+      image: '/portraits/7d46c8babe640e79.webp',
       socials: {
         email: 'akshat.richh174@gmail.com',
         linkedin: 'https://in.linkedin.com/in/akshat-richhariya-0b9883322',
@@ -463,9 +463,9 @@ export const teamMembers = [
     {
       id: 41,
       name: 'Ansh Sinha',
-      role: 'Junior Member',
+      role: 'Senior Member',
       tag: 'payload',
-      image: 'https://pub-5e90a2f5e8c44905a47c1b15177024fe.r2.dev/public/team/payload/ansh.webp',
+      image: '/portraits/6f4643670e45fc9d.webp',
       socials: {
         email: 'anshsinha468@gmail.com',
         linkedin: 'https://www.linkedin.com/in/ansh-sinha-20778b34b/',
@@ -475,9 +475,9 @@ export const teamMembers = [
     {
       id: 42,
       name: 'Mahathi Subramanian',
-      role: 'Junior Member',
+      role: 'Head of Management',
       tag: 'management',
-      image: 'https://pub-5e90a2f5e8c44905a47c1b15177024fe.r2.dev/public/team/management/mahathi.webp',
+      image: '/portraits/9aedc07a911221f8.webp',
       socials: {
         email: 'maha38thi@gmail.com',
         linkedin: 'https://www.linkedin.com/in/mahathi-subramanian-876779345/'
@@ -485,10 +485,10 @@ export const teamMembers = [
     },
     {
       id: 43,
-      name: 'Shaunak Saraf',
-      role: 'Junior Member',
+      name: 'Shaunak Prashant Saraf',
+      role: 'Senior Member',
       tag: 'payload',
-      image: 'https://pub-5e90a2f5e8c44905a47c1b15177024fe.r2.dev/public/team/payload/shaunaks.webp',
+      image: '/portraits/27da27bf79e18710.webp',
       socials: {
         email: 'saraf.shaunak123@gmail.com'
       }
@@ -496,9 +496,9 @@ export const teamMembers = [
     {
       id: 44,
       name: 'Krishna Gund',
-      role: 'Junior Member',
+      role: 'Senior Member',
       tag: 'avionics',
-      image: 'https://pub-5e90a2f5e8c44905a47c1b15177024fe.r2.dev/public/team/avionics/krishna.webp',
+      image: '/portraits/54a004d723c68517.webp',
       socials: {
         email: 'krishgund54@gmail.com',
         linkedin: 'https://www.linkedin.com/in/krishna-gund-46b477310/',
@@ -508,9 +508,9 @@ export const teamMembers = [
     {
       id: 45,
       name: 'Meghha Rajith',
-      role: 'Junior Member',
+      role: 'Head of Aerodynamics',
       tag: 'aero',
-      image: 'https://pub-5e90a2f5e8c44905a47c1b15177024fe.r2.dev/public/team/mechanical/meghha.webp',
+      image: '/portraits/0d7406e0837c6d28.webp',
       socials: {
         email: 'meghha21@gmail.com',
         linkedin: 'https://www.linkedin.com/in/meghha-rajith-66500a34a/'
@@ -519,9 +519,9 @@ export const teamMembers = [
     {
       id: 46,
       name: 'Kartik Yadav',
-      role: 'Junior Member',
+      role: 'Head of Propulsion and Research',
       tag: 'propulsion',
-      image: 'https://pub-5e90a2f5e8c44905a47c1b15177024fe.r2.dev/public/team/mechanical/kartik.webp',
+      image: '/portraits/d9215feb96c3716a.webp',
       socials: {
         email: 'eeexxddeee@gmail.com',
         linkedin: 'https://www.linkedin.com/in/kartik-yadav-840a87324/'
@@ -530,9 +530,9 @@ export const teamMembers = [
     {
       id: 47,
       name: 'Bhumik Chhabra',
-      role: 'Junior Member',
+      role: 'Head of Structures',
       tag: 'structures',
-      image: 'https://pub-5e90a2f5e8c44905a47c1b15177024fe.r2.dev/public/team/mechanical/bhumik.webp',
+      image: '/portraits/c80fa1af9f4019dc.webp',
       socials: {
         email: 'chhabrabhumik0@gmail.com',
         linkedin: 'https://www.linkedin.com/in/bhumikchhabra',
@@ -542,9 +542,9 @@ export const teamMembers = [
     {
       id: 48,
       name: 'Shalik Raj',
-      role: 'Junior Member',
+      role: 'Senior Member',
       tag: 'propulsion',
-      image: 'https://pub-5e90a2f5e8c44905a47c1b15177024fe.r2.dev/public/team/mechanical/shalik.webp',
+      image: '/portraits/3692cf47b91fe1c8.webp',
       socials: {
         email: 'rajshalik@gmail.com',
         linkedin: 'https://www.linkedin.com/in/shalik-raj-a0495b1a0/'
@@ -553,18 +553,233 @@ export const teamMembers = [
     {
       id: 49,
       name: 'Adithya Krishna Suji',
-      role: 'Junior Member',
+      role: 'Senior Member',
       tag: 'payload',
-      image: 'https://pub-5e90a2f5e8c44905a47c1b15177024fe.r2.dev/public/team/payload/adithya.webp',
+      image: '/portraits/f896a53e439f9cd7.webp',
       socials: {
         email: 'A6ithyasuji@gmail.com',
         linkedin: 'https://www.linkedin.com/in/adithya-krishna-suji-089597319?utm_source=share&utm_campaign=share_via&utm_content=profile&utm_medium=ios_app'
       }
 
-    }
+    },
+  {
+    id: 50,
+    name: 'Aadi Sasane',
+    role: 'Junior Member',
+    tag: 'propulsion',
+    image: '',
+    socials: {}
+  },
+  {
+    id: 51,
+    name: 'Abhinav Prashant',
+    role: 'Junior Member',
+    tag: 'propulsion',
+    image: '',
+    socials: {}
+  },
+  {
+    id: 52,
+    name: 'Abhinav Vattimilli',
+    role: 'Junior Member',
+    tag: 'structures',
+    image: '',
+    socials: {}
+  },
+  {
+    id: 53,
+    name: 'Adarsh Subhash',
+    role: 'Junior Member',
+    tag: 'management',
+    image: '',
+    socials: {}
+  },
+  {
+    id: 54,
+    name: 'Advik Choudhary',
+    role: 'Junior Member',
+    tag: 'structures',
+    image: '',
+    socials: {}
+  },
+  {
+    id: 55,
+    name: 'Arnav Batra',
+    role: 'Junior Member',
+    tag: 'payload',
+    image: '',
+    socials: {}
+  },
+  {
+    id: 56,
+    name: 'Aryan Singh',
+    role: 'Junior Member',
+    tag: 'payload',
+    image: '',
+    socials: {}
+  },
+  {
+    id: 57,
+    name: 'Aryan Mal',
+    role: 'Junior Member',
+    tag: 'avionics',
+    image: '',
+    socials: {}
+  },
+  {
+    id: 58,
+    name: 'Bevan Joshua Dsouza',
+    role: 'Junior Member',
+    tag: 'payload',
+    image: '',
+    socials: {}
+  },
+  {
+    id: 59,
+    name: 'Dhruva Tejas Shah',
+    role: 'Junior Member',
+    tag: 'aero',
+    image: '',
+    socials: {}
+  },
+  {
+    id: 60,
+    name: 'Jitarth P Ambasana',
+    role: 'Junior Member',
+    tag: 'propulsion',
+    image: '',
+    socials: {}
+  },
+  {
+    id: 61,
+    name: 'Kaustubh Chaturvedi',
+    role: 'Junior Member',
+    tag: 'avionics',
+    image: '',
+    socials: {}
+  },
+  {
+    id: 62,
+    name: 'Maahir Verma',
+    role: 'Junior Member',
+    tag: 'payload',
+    image: '',
+    socials: {}
+  },
+  {
+    id: 63,
+    name: 'Narun Joe',
+    role: 'Junior Member',
+    tag: 'aero',
+    image: '',
+    socials: {}
+  },
+  {
+    id: 64,
+    name: 'Pranav Anidil Padinhattayil',
+    role: 'Junior Member',
+    tag: 'structures',
+    image: '',
+    socials: {}
+  },
+  {
+    id: 65,
+    name: 'Shaunak Shrikhande',
+    role: 'Junior Member',
+    tag: 'payload',
+    image: '',
+    socials: {}
+  },
+  {
+    id: 66,
+    name: 'Sidhaant Shankar',
+    role: 'Junior Member',
+    tag: 'avionics',
+    image: '',
+    socials: {}
+  },
+  {
+    id: 67,
+    name: 'Sounak Bhattacherjee',
+    role: 'Junior Member',
+    tag: 'avionics',
+    image: '',
+    socials: {}
+  },
+  {
+    id: 68,
+    name: 'Sujay Uday Deshmane',
+    role: 'Junior Member',
+    tag: 'payload',
+    image: '',
+    socials: {}
+  },
+  {
+    id: 69,
+    name: 'Tejas Rajesh Matta',
+    role: 'Junior Member',
+    tag: 'propulsion',
+    image: '',
+    socials: {}
+  },
+  {
+    id: 70,
+    name: 'Yashish Seth',
+    role: 'Junior Member',
+    tag: 'management',
+    image: '',
+    socials: {}
+  },
+  {
+    id: 71,
+    name: 'Ameesha Goel',
+    role: 'Junior Member',
+    tag: 'avionics',
+    image: '',
+    socials: {}
+  },
+  {
+    id: 72,
+    name: 'Antara Bhattacharjee',
+    role: 'Junior Member',
+    tag: 'aero',
+    image: '',
+    socials: {}
+  },
+  {
+    id: 73,
+    name: 'Avni Dang',
+    role: 'Junior Member',
+    tag: 'payload',
+    image: '',
+    socials: {}
+  },
+  {
+    id: 74,
+    name: 'Devanshi Khatuja',
+    role: 'Junior Member',
+    tag: 'avionics',
+    image: '',
+    socials: {}
+  },
+  {
+    id: 75,
+    name: 'Dishita Ahuja',
+    role: 'Junior Member',
+    tag: 'avionics',
+    image: '',
+    socials: {}
+  },
+  {
+    id: 76,
+    name: 'Samidha Arora',
+    role: 'Junior Member',
+    tag: 'management',
+    image: '',
+    socials: {}
+  }
   ];
 
-// Display order and labels for the current team roster.
 export const teamSections = [
   { title: 'Leadership', tag: 'leader' },
   { title: 'Aerodynamics', tag: 'aero' },
@@ -576,14 +791,37 @@ export const teamSections = [
   { title: 'Faculty Advisors', tag: 'advisor' }
 ];
 
-// Alumni records migrated from the existing public alumni page.
+export const currentTeamMembers = teamMembers.filter(({ id }) => id >= 23);
+
 export const alumniBySeason = {
+    '2026': {
+      tagline: 'thrustMIT team members and subsystem leads, 2025–26',
+      members: teamMembers
+        .filter(member => member.id <= 22)
+        .map(member => ({
+          id: member.id,
+          name: member.name,
+          image: member.image,
+          atThrustMIT: member.role === 'Senior Member'
+            ? `${{
+                aero: 'Aerodynamics',
+                avionics: 'Avionics',
+                payload: 'Payload',
+                propulsion: 'Propulsion',
+                structures: 'Structures',
+                management: 'Management'
+              }[member.tag]} Member`
+            : member.role,
+          currentWork: '',
+          socials: member.socials
+        }))
+    },
     '2025': {
       members: [
         {
           id: 1,
           name: 'Satvik Agrawal',
-          image: 'https://ik.imagekit.io/wns4q4r9n2/2024-25/Satvik%20Agrawal__P_VEZVXb.jpg?updatedAt=1735410792912',
+          image: '/portraits/90f0a28ad5be9af2.webp',
           atThrustMIT: 'Team Leader',
           currentWork: '',
           socials: {
@@ -594,7 +832,7 @@ export const alumniBySeason = {
         {
           id: 2,
           name: 'Geethika Ravu',
-          image: 'https://ik.imagekit.io/wns4q4r9n2/2024-25/Geethika%20Ravu__q2Z5RBwhL.jpg?updatedAt=1735410790801',
+          image: '/portraits/f1edc60500ad65fa.webp',
           atThrustMIT: 'Team Manager',
           currentWork: '',
           socials: {
@@ -605,7 +843,7 @@ export const alumniBySeason = {
         {
           id: 3,
           name: 'Ajinkya Sathe',
-          image: 'https://ik.imagekit.io/wns4q4r9n2/2024-25/Ajinkya%20Sathe_AzFY4CeEe.jpg?updatedAt=1735410790307',
+          image: '/portraits/01391369a7eda503.webp',
           atThrustMIT: 'Aerodynamics Head',
           currentWork: '',
           socials: {
@@ -616,7 +854,7 @@ export const alumniBySeason = {
         {
           id: 13,
           name: 'Ayyan Bhartia',
-          image: 'https://ik.imagekit.io/wns4q4r9n2/2024-25/Ayyan%20Bhartia_tCrOJtK3h1.jpg?updatedAt=1735410790778',
+          image: '/portraits/0970ffad70cc8d54.webp',
           atThrustMIT: 'Aerodynamics Member',
           currentWork: '',
           socials: {
@@ -627,7 +865,7 @@ export const alumniBySeason = {
         {
           id: 14,
           name: 'Samarth Vinod',
-          image: 'https://ik.imagekit.io/wns4q4r9n2/2024-25/Samarth%20Vinod_S5TdjnYLl.jpg?updatedAt=1735410790774',
+          image: '/portraits/a7fea34d504f6e99.webp',
           atThrustMIT: 'Avionics Head',
           currentWork: '',
           socials: {
@@ -638,7 +876,7 @@ export const alumniBySeason = {
         {
           id: 20,
           name: 'Adithi Shetty N',
-          image: 'https://ik.imagekit.io/wns4q4r9n2/2024-25/Adithi%20Shetty_xiTejsa3U.jpg?updatedAt=1735410790667',
+          image: '/portraits/c2f12281a2452312.webp',
           atThrustMIT: 'Avionics Member',
           currentWork: '',
           socials: {
@@ -650,7 +888,7 @@ export const alumniBySeason = {
         {
           id: 21,
           name: 'Jahnavi U',
-          image: 'https://ik.imagekit.io/wns4q4r9n2/2024-25/Jahnavi%20U_JnAyVSYis5.jpg?updatedAt=1735410790962',
+          image: '/portraits/53580d875a5cd8f8.webp',
           atThrustMIT: 'Avionics Member',
           currentWork: '',
           socials: {
@@ -662,7 +900,7 @@ export const alumniBySeason = {
         {
           id: 22,
           name: 'Tejas Patil',
-          image: 'https://ik.imagekit.io/wns4q4r9n2/2024-25/Tejas%20Patil_ON9LtSh2k.jpg?updatedAt=1735410793264',
+          image: '/portraits/ef27b82477aaa0ac.webp',
           atThrustMIT: 'Payload Co-Head',
           currentWork: '',
           socials: {
@@ -674,7 +912,7 @@ export const alumniBySeason = {
         {
           id: 23,
           name: 'Mohul Podder',
-          image: 'https://ik.imagekit.io/wns4q4r9n2/2024-25/Mohul%20Podder_yUtAOLLBuQ.jpg?updatedAt=1735410790753',
+          image: '/portraits/2f8c564fe71dea9f.webp',
           atThrustMIT: 'Payload Co-Head',
           currentWork: '',
           socials: {
@@ -686,7 +924,7 @@ export const alumniBySeason = {
         {
           id: 12,
           name: 'Aryan Gupta',
-          image: 'https://ik.imagekit.io/wns4q4r9n2/2024-25/Aryan%20Gupta_2ufwXM7_J.jpg?updatedAt=1735410790307',
+          image: '/portraits/25fc678d4c2f0553.webp',
           atThrustMIT: 'Payload Member',
           currentWork: '',
           socials: {
@@ -697,7 +935,7 @@ export const alumniBySeason = {
         {
           id: 18,
           name: 'Madhav Sonkusare',
-          image: 'https://ik.imagekit.io/wns4q4r9n2/2024-25/Madhav%20Sonkusare_U18LXW60Pj.jpg?updatedAt=1735410790707',
+          image: '/portraits/e80cda7e3a34a2aa.webp',
           atThrustMIT: 'Propulsion Head',
           currentWork: '',
           socials: {
@@ -707,7 +945,7 @@ export const alumniBySeason = {
         },
         { id: 19,
           name: 'Shreemad Burade',
-          image: 'https://ik.imagekit.io/wns4q4r9n2/2024-25/Shreemad%20Burade_qIgczp856.jpg?updatedAt=1735410793345',
+          image: '/portraits/e3a3e146da84a8b3.webp',
           atThrustMIT: 'Propulsion Member',
           currentWork: '',
           socials: {
@@ -718,7 +956,7 @@ export const alumniBySeason = {
         {
           id: 24,
           name: 'Akash Siddharth',
-          image: 'https://ik.imagekit.io/wns4q4r9n2/2024-25/Akash%20Siddarth_BN-VW8muG.jpg?updatedAt=1735410790589',
+          image: '/portraits/b5da2c938bf38c96.webp',
           atThrustMIT: 'Structures Head',
           currentWork: '',
           socials: {
@@ -733,7 +971,7 @@ export const alumniBySeason = {
         {
           id: 4,
           name: 'Parth Jain',
-          image: 'https://ik.imagekit.io/wns4q4r9n2/Alumni/Parth%20Jain%20_uPuCbI0PD.webp?updatedAt=1735394198017',
+          image: '/portraits/261ddb69eb9b9509.webp',
           atThrustMIT: 'Team Leader',
           currentWork: '',
           socials: {
@@ -744,7 +982,7 @@ export const alumniBySeason = {
         {
           id: 5,
           name: 'Vinoy S',
-          image: 'https://ik.imagekit.io/wns4q4r9n2/Alumni/Vinoy%20S_nmXcvB0p2.webp?updatedAt=1735394374055',
+          image: '/portraits/c6dcb97fe4461a63.webp',
           atThrustMIT: 'Team Manager',
           currentWork: '',
           socials: {
@@ -754,7 +992,7 @@ export const alumniBySeason = {
         {
           id: 15,
           name: 'Vedang Bhosale',
-          image: 'https://ik.imagekit.io/wns4q4r9n2/Alumni/Vedang_YIpPUHszJ.webp?updatedAt=1735394373819',
+          image: '/portraits/ee0b2e6a174a9443.webp',
           atThrustMIT: 'Aerodynamics Head',
           currentWork: '',
           socials: {
@@ -766,7 +1004,7 @@ export const alumniBySeason = {
         {
           id: 16,
           name: 'Aiyaz Karani',
-          image: 'https://ik.imagekit.io/wns4q4r9n2/Alumni/Aiyaz%20Karani_ELwAI9JSj7.webp?updatedAt=1735394371861',
+          image: '/portraits/f09cead95730830d.webp',
           atThrustMIT: 'Recovery Head',
           currentWork: '',
           socials: {
@@ -777,7 +1015,7 @@ export const alumniBySeason = {
         {
           id: 17,
           name: 'Monish Anne',
-          image: 'https://ik.imagekit.io/wns4q4r9n2/Alumni/Monish%20Anne_6ayNR8-40.webp?updatedAt=1735394373663',
+          image: '/portraits/c8a347a229b3e5e1.webp',
           atThrustMIT: 'Avionics Head',
           currentWork: '',
           socials: {
@@ -787,7 +1025,7 @@ export const alumniBySeason = {
         {
           id: 24,
           name: 'Satwik Agarwal',
-          image: 'https://ik.imagekit.io/wns4q4r9n2/Alumni/Satwik%20Agarwal_9WAWSlHVD1.webp?updatedAt=1735394374232',
+          image: '/portraits/bef213c15b9b6189.webp',
           atThrustMIT: 'Avionics Member',
           currentWork: '',
           socials: {
@@ -798,7 +1036,7 @@ export const alumniBySeason = {
         {
           id: 25,
           name: 'Keeratraj Singh',
-          image: 'https://ik.imagekit.io/wns4q4r9n2/Alumni/Keeratraj%20Singh_UAJ1Ydqaw.webp?updatedAt=1735394371856',
+          image: '/portraits/afc6ed56fbe2b937.webp',
           atThrustMIT: 'Avionics Member',
           currentWork: '',
           socials: {
@@ -809,7 +1047,7 @@ export const alumniBySeason = {
         {
           id: 26,
           name: 'Aman Soni',
-          image: 'https://ik.imagekit.io/wns4q4r9n2/Alumni/Aman%20Soni_ToHkCh9qxn.webp?updatedAt=1735394371845',
+          image: '/portraits/708dbf3890463524.webp',
           atThrustMIT: 'Avionics Member',
           currentWork: '',
           socials: {
@@ -821,7 +1059,7 @@ export const alumniBySeason = {
         {
           id: 27,
           name: 'Hrishikesh Singh Yadav',
-          image: 'https://ik.imagekit.io/wns4q4r9n2/Alumni/Hrishikesh%20Singh%20Yadav_XnggdyTV1Z.webp?updatedAt=1735394370837',
+          image: '/portraits/29a283696a35e24f.webp',
           atThrustMIT: 'Payload Head',
           currentWork: '',
           socials: {
@@ -833,7 +1071,7 @@ export const alumniBySeason = {
         {
           id: 28,
           name: 'Joshvir Nirula',
-          image: 'https://ik.imagekit.io/wns4q4r9n2/Alumni/Joshvir%20Nirula_tZiGv5OJVL.webp?updatedAt=1735394371099',
+          image: '/portraits/de3fd95591a848ba.webp',
           atThrustMIT: 'Payload Member',
           currentWork: '',
           socials: {
@@ -844,7 +1082,7 @@ export const alumniBySeason = {
         {
           id: 29,
           name: 'Vedansh Mittal',
-          image: 'https://ik.imagekit.io/wns4q4r9n2/Alumni/Vedansh%20Mittal_ZimObOfWh.webp?updatedAt=1735394373769',
+          image: '/portraits/46bf3871b4372b92.webp',
           atThrustMIT: 'Propulsion Head',
           currentWork: '',
           socials: {
@@ -855,7 +1093,7 @@ export const alumniBySeason = {
         {
           id: 30,
           name: 'Kripal',
-          image: 'https://ik.imagekit.io/wns4q4r9n2/Alumni/Kripal_Emm79rlwnP.webp?updatedAt=1735394371791',
+          image: '/portraits/74e39ccb28fb7243.webp',
           atThrustMIT: 'Propulsion Member',
           currentWork: '',
           socials: {
@@ -866,7 +1104,7 @@ export const alumniBySeason = {
         {
           id: 31,
           name: 'Dhruva Karanth',
-          image: 'https://ik.imagekit.io/wns4q4r9n2/Alumni/Dhruva%20Karanth_Vq8cpI4kjb.webp?updatedAt=1735394371191',
+          image: '/portraits/a5075edeb4d4e65b.webp',
           atThrustMIT: 'Structures Head',
           currentWork: '',
           socials: {
@@ -876,7 +1114,7 @@ export const alumniBySeason = {
         {
           id: 32,
           name: 'Bharat Dutta',
-          image: 'https://ik.imagekit.io/wns4q4r9n2/Alumni/Bharath%20Dutta_qlw8UCpnPJ.webp?updatedAt=1735394371852',
+          image: '/portraits/ed3ac63a580c43c1.webp',
           atThrustMIT: 'Structures Member',
           currentWork: '',
           socials: {
@@ -887,7 +1125,7 @@ export const alumniBySeason = {
         {
           id: 33,
           name: 'Mahesh Chalamala',
-          image: 'https://ik.imagekit.io/wns4q4r9n2/Alumni/Mahesh%20Chalamala_jQimbeMRU.webp?updatedAt=1735394370888',
+          image: '/portraits/b3967f3778a341ad.webp',
           atThrustMIT: 'Management Member',
           currentWork: '',
           socials: {
@@ -899,7 +1137,7 @@ export const alumniBySeason = {
         {
           id: 34,
           name: 'Devika Subash',
-          image: 'https://ik.imagekit.io/wns4q4r9n2/Alumni/Devika%20Subash_vNSKJ9CoYO.webp?updatedAt=1735394370933',
+          image: '/portraits/981674876acf2396.webp',
           atThrustMIT: 'Management Member',
           currentWork: '',
           socials: {
@@ -913,7 +1151,7 @@ export const alumniBySeason = {
         {
           id: 6,
           name: 'Ashwinraj M. Renuka',
-          image: 'https://ik.imagekit.io/shasta/thrustMIT_website/2022/ashwin_WkD67L-e6.jpeg?ik-sdk-version=javascript-1.4.3&updatedAt=1667082644770',
+          image: '/portraits/424a9af4c090e01b.webp',
           atThrustMIT: 'Team Leader',
           currentWork: '',
           socials: {
@@ -924,7 +1162,7 @@ export const alumniBySeason = {
         {
           id: 7,
           name: 'Emad Shattari',
-          image: 'https://ik.imagekit.io/shasta/thrustMIT_website/2022/imad_upFcbHUg_.jpeg?ik-sdk-version=javascript-1.4.3&updatedAt=1667082621474',
+          image: '/portraits/e2d1ac81650cec6b.webp',
           atThrustMIT: 'Team Manager',
           currentWork: '',
           socials: {
@@ -959,7 +1197,7 @@ export const alumniBySeason = {
         {
           id: 37,
           name: 'Utkarsh Anand',
-          image: 'https://ik.imagekit.io/shasta/thrustMIT_website/2022/Pic_5vCVLjttx.jpg?ik-sdk-version=javascript-1.4.3&updatedAt=1667082731206',
+          image: '/portraits/a78b32aa19b2a1b8.webp',
           atThrustMIT: 'Payload Head',
           currentWork: '',
           socials: {
@@ -1105,7 +1343,7 @@ export const alumniBySeason = {
         {
           id: 8,
           name: 'Aneesh Salian',
-          image: 'https://media.licdn.com/dms/image/v2/C5603AQE-YLKAoJ4osw/profile-displayphoto-shrink_800_800/profile-displayphoto-shrink_800_800/0/1663762081840?e=1766620800&v=beta&t=nEsEPda8jLXl30R1CN7AjOsiOdWnzio4Ap_4Lq1q6o4',
+          image: '',
           atThrustMIT: 'Team Leader',
           currentWork: '',
           socials: {
@@ -1150,7 +1388,7 @@ export const alumniBySeason = {
         {
           id: 53,
           name: 'Anshul Agrawal',
-          image: 'https://media.licdn.com/dms/image/v2/C4D03AQH11VR5-pWCQQ/profile-displayphoto-shrink_400_400/profile-displayphoto-shrink_400_400/0/1597752369020?e=1766620800&v=beta&t=OYOb5DO21xXm66P4Da5KlEWMPJ096WnEA7AudXQ_AJk',
+          image: '',
           atThrustMIT: 'Payload and Research Head',
           currentWork: '',
           socials: {
@@ -1161,7 +1399,7 @@ export const alumniBySeason = {
         {
           id: 54,
           name: 'Prishita Rathore',
-          image: 'https://ik.imagekit.io/2wpcbxztl/prishitaedit_Qv1iYvwuS?ik-sdk-version=javascript-1.4.3&updatedAt=1665568498972',
+          image: '/portraits/711ae8307b83455a.webp',
           atThrustMIT: 'Payload and Research Head',
           currentWork: '',
           socials: {
@@ -1172,7 +1410,7 @@ export const alumniBySeason = {
         {
           id: 55,
           name: 'Prajwal Jayaraman',
-          image: 'https://media.licdn.com/dms/image/v2/D4E03AQG87RSyqG1swQ/profile-displayphoto-shrink_400_400/profile-displayphoto-shrink_400_400/0/1710197011280?e=1766620800&v=beta&t=tjycyIE9fetN0XWXJtkjUiTqAHdOUr3jzIaVbX3zfZo',
+          image: '',
           atThrustMIT: 'Structures Head',
           currentWork: '',
           socials: {
@@ -1236,7 +1474,7 @@ export const alumniBySeason = {
         {
           id: 61,
           name: 'Nathan Karl Tauro',
-          image: 'https://ik.imagekit.io/2wpcbxztl/nathanedit_BNaTRGyrK?ik-sdk-version=javascript-1.4.3&updatedAt=1665568697427',
+          image: '/portraits/ecc4bd87a6b47675.webp',
           atThrustMIT: 'Structures Member',
           currentWork: '',
           socials: {
@@ -1273,7 +1511,7 @@ export const alumniBySeason = {
         {
           id: 9,
           name: 'Sai Sankalp S',
-          image: 'https://ik.imagekit.io/shasta/thrustMIT_website/2021/sai2_hEfaLOLDP?ik-sdk-version=javascript-1.4.3&updatedAt=1666977940607',
+          image: '/portraits/b44ac24518861481.webp',
           atThrustMIT: 'Team Leader',
           currentWork: '',
           socials: {
@@ -1284,7 +1522,7 @@ export const alumniBySeason = {
         {
           id: 64,
           name: 'Vandan Chinnappa',
-          image: 'https://ik.imagekit.io/shasta/thrustMIT_website/2021/vandan2_zJ0nr_JuD?ik-sdk-version=javascript-1.4.3&updatedAt=1666978006225',
+          image: '/portraits/4ec5415e88b514f1.webp',
           atThrustMIT: 'Team Manager',
           currentWork: '',
           socials: {
@@ -1295,7 +1533,7 @@ export const alumniBySeason = {
         {
           id: 65,
           name: 'Avinav Pandey',
-          image: 'https://ik.imagekit.io/shasta/thrustMIT_website/2021/Avinav_Pandey_NYUwJS8GB.jpeg?ik-sdk-version=javascript-1.4.3&updatedAt=1666976437621',
+          image: '/portraits/40d572e09c658658.webp',
           atThrustMIT: 'Structures Head',
           currentWork: '',
           socials: {
@@ -1306,7 +1544,7 @@ export const alumniBySeason = {
         {
           id: 66,
           name: 'Yuvraj Jain',
-          image: 'https://ik.imagekit.io/shasta/thrustMIT_website/2021/Yuvraj_xa9rzjDzs.jpeg?ik-sdk-version=javascript-1.4.3&updatedAt=1666976436997',
+          image: '/portraits/d4edd048418ab22d.webp',
           atThrustMIT: 'Payload and Research Head',
           currentWork: '',
           socials: {
@@ -1318,7 +1556,7 @@ export const alumniBySeason = {
         {
           id: 67,
           name: 'Priyank Agarwal',
-          image: 'https://ik.imagekit.io/shasta/thrustMIT_website/2021/Priyank_Agarwal_7K7ydud49.jpeg?ik-sdk-version=javascript-1.4.3&updatedAt=1666976429738',
+          image: '/portraits/df9846df7c4752a6.webp',
           atThrustMIT: 'Payload and Research Head',
           currentWork: '',
           socials: {
@@ -1329,7 +1567,7 @@ export const alumniBySeason = {
         {
           id: 68,
           name: 'Nirvik Choudhury',
-          image: 'https://ik.imagekit.io/shasta/thrustMIT_website/2021/Nirvik_Choudhury_GTD9o4NcEj.jpeg?ik-sdk-version=javascript-1.4.3&updatedAt=1666976429762',
+          image: '/portraits/b7e53538a399cbab.webp',
           atThrustMIT: 'Propulsion Head',
           currentWork: '',
           socials: {
@@ -1350,7 +1588,7 @@ export const alumniBySeason = {
         {
           id: 70,
           name: 'Aashna Seth',
-          image: 'https://ik.imagekit.io/shasta/thrustMIT_website/2021/Aashna_Seth_oXK76C933x.jpeg?ik-sdk-version=javascript-1.4.3&updatedAt=1666976428833',
+          image: '/portraits/2aed870c2fe0f4f9.webp',
           atThrustMIT: 'Propulsion Member',
           currentWork: '',
           socials: {
@@ -1361,7 +1599,7 @@ export const alumniBySeason = {
         {
           id: 71,
           name: 'Ritisha Verma',
-          image: 'https://ik.imagekit.io/shasta/thrustMIT_website/2021/ritisha2_eWUv4aj5B?ik-sdk-version=javascript-1.4.3&updatedAt=1666977909862',
+          image: '/portraits/f8a625eaae9e741a.webp',
           atThrustMIT: 'Management Member',
           currentWork: '',
           socials: {
@@ -1375,7 +1613,7 @@ export const alumniBySeason = {
         {
           id: 10,
           name: 'Ambarish Ghan',
-          image: 'https://ik.imagekit.io/shasta/thrustMIT_website/2020/ambrish2_OZbatrB0I?ik-sdk-version=javascript-1.4.3&updatedAt=1666982400351',
+          image: '/portraits/9652fa5deec3e4b5.webp',
           atThrustMIT: 'Team Leader',
           currentWork: '',
           socials: {
@@ -1386,7 +1624,7 @@ export const alumniBySeason = {
         {
           id: 73,
           name: 'Vinit S. Shettigar',
-          image: 'https://ik.imagekit.io/shasta/thrustMIT_website/2021/Vinit_Shettigar_DHMrQcpCW9.jpeg?ik-sdk-version=javascript-1.4.3&updatedAt=1666976437209',
+          image: '/portraits/acda4b5a200116a4.webp',
           atThrustMIT: 'Structures Head',
           currentWork: '',
           socials: {
@@ -1397,7 +1635,7 @@ export const alumniBySeason = {
         {
           id: 74,
           name: 'Vedant Ladsaria',
-          image: 'https://ik.imagekit.io/shasta/thrustMIT_website/2020/vedant2_51yppcW1F?ik-sdk-version=javascript-1.4.3&updatedAt=1666978231470',
+          image: '/portraits/fb6c7126d8af6b2a.webp',
           atThrustMIT: 'Treasurer',
           currentWork: '',
           socials: {
@@ -1407,7 +1645,7 @@ export const alumniBySeason = {
         {
           id: 75,
           name: 'Tilak Kumar',
-          image: 'https://ik.imagekit.io/shasta/thrustMIT_website/2020/tilak2_hQsEDS8Q5?ik-sdk-version=javascript-1.4.3&updatedAt=1666978294934',
+          image: '/portraits/2cf48c716d430178.webp',
           atThrustMIT: 'Propulsion Head',
           currentWork: '',
           socials: {
@@ -1417,7 +1655,7 @@ export const alumniBySeason = {
         {
           id: 76,
           name: 'Shekhar Pathak',
-          image: 'https://ik.imagekit.io/shasta/thrustMIT_website/2020/shekhar_pathak_bFe3uOLOta.png?ik-sdk-version=javascript-1.4.3&updatedAt=1666976087795',
+          image: '/portraits/96337b1b014d9e24.webp',
           atThrustMIT: 'Avionics Head',
           currentWork: '',
           socials: {
@@ -1427,7 +1665,7 @@ export const alumniBySeason = {
         {
           id: 77,
           name: 'Rishi Chauhan',
-          image: 'https://ik.imagekit.io/shasta/thrustMIT_website/2020/Rishi_SytMV9v5-N.jpeg?ik-sdk-version=javascript-1.4.3&updatedAt=1666976087267',
+          image: '/portraits/3e166ec49ef597fe.webp',
           atThrustMIT: 'Aerodynamics Head',
           currentWork: '',
           socials: {
@@ -1438,7 +1676,7 @@ export const alumniBySeason = {
         {
           id: 78,
           name: 'Viswanath RS',
-          image: 'https://ik.imagekit.io/shasta/thrustMIT_website/2020/Visvanath_FrdBFBMJo.jpeg?ik-sdk-version=javascript-1.4.3&updatedAt=1666976086952',
+          image: '/portraits/330cbbcbf0b6b2ff.webp',
           atThrustMIT: 'Propulsion Member',
           currentWork: '',
           socials: {
@@ -1449,7 +1687,7 @@ export const alumniBySeason = {
         {
           id: 79,
           name: 'Sameer Agarwal',
-          image: 'https://ik.imagekit.io/shasta/thrustMIT_website/2020/Sameer_Agarwal_UdmqGEGuk.jpeg?ik-sdk-version=javascript-1.4.3&updatedAt=1666976087157',
+          image: '/portraits/6ffa186cf59d6344.webp',
           atThrustMIT: 'Avionics Member',
           currentWork: '',
           socials: {
@@ -1461,7 +1699,7 @@ export const alumniBySeason = {
         {
           id: 80,
           name: 'Sohith Kakumanu',
-          image: 'https://ik.imagekit.io/dvm2lzx5v/WhatsApp%20Image%202024-09-05%20at%2018.48.14_a37feacb.jpg?updatedAt=1725545152761',
+          image: '/portraits/f70c5484756abbc1.webp',
           atThrustMIT: 'Avionics Member',
           currentWork: '',
           socials: {
@@ -1475,7 +1713,7 @@ export const alumniBySeason = {
         {
           id: 11,
           name: 'Ashish Samanta',
-          image: 'https://ik.imagekit.io/shasta/thrustMIT_website/2019/Ashish_Samanta_R0qsAc3BO.jpeg?ik-sdk-version=javascript-1.4.3&updatedAt=1666975711276',
+          image: '/portraits/d5408cb221ac1515.webp',
           atThrustMIT: 'Team Leader',
           currentWork: '',
           socials: {
@@ -1487,7 +1725,7 @@ export const alumniBySeason = {
         {
           id: 81,
           name: 'Kanishk Gupta',
-          image: 'https://ik.imagekit.io/shasta/thrustMIT_website/2019/Kanishk_Gupta_4FCstt-H9x.jpeg?ik-sdk-version=javascript-1.4.3&updatedAt=1666975712197',
+          image: '/portraits/d55dd8e95de0e06f.webp',
           atThrustMIT: 'Team Manager',
           currentWork: '',
           socials: {
@@ -1509,7 +1747,7 @@ export const alumniBySeason = {
         {
           id: 83,
           name: 'Utkarsh Mehra',
-          image: 'https://ik.imagekit.io/shasta/thrustMIT_website/2019/Utkarsh_Mehra_Xvw5-KmdB.jpeg?ik-sdk-version=javascript-1.4.3&updatedAt=1666975714436',
+          image: '/portraits/0552a971ca5ebb58.webp',
           atThrustMIT: 'Aerodynamics Head',
           currentWork: '',
           socials: {
@@ -1520,7 +1758,7 @@ export const alumniBySeason = {
         {
           id: 84,
           name: 'Aurindom Mahanti',
-          image: 'https://ik.imagekit.io/shasta/thrustMIT_website/2019/Aurindom_Mahanti_5Jqx3kgd5.jpeg?ik-sdk-version=javascript-1.4.3&updatedAt=1666975713103',
+          image: '/portraits/3192a198fe348cf0.webp',
           atThrustMIT: 'Avionics Member',
           currentWork: '',
           socials: {
@@ -1531,7 +1769,7 @@ export const alumniBySeason = {
         {
           id: 85,
           name: 'Saransh Goel',
-          image: 'https://ik.imagekit.io/shasta/thrustMIT_website/2019/saransh2_rt3caUPUd?ik-sdk-version=javascript-1.4.3&updatedAt=1666978568913',
+          image: '/portraits/9b0f15c4afa6aa0a.webp',
           atThrustMIT: 'Avionics Member',
           currentWork: '',
           socials: {
@@ -1542,7 +1780,7 @@ export const alumniBySeason = {
         {
           id: 86,
           name: 'Pavan',
-          image: 'https://ik.imagekit.io/shasta/thrustMIT_website/2019/Pavan_Nimmagadda_zI3Dq9514.jpeg?ik-sdk-version=javascript-1.4.3&updatedAt=1666975711805',
+          image: '/portraits/e6d3b3df71b7ee3d.webp',
           atThrustMIT: 'Structures Member',
           currentWork: '',
           socials: {
@@ -1552,7 +1790,7 @@ export const alumniBySeason = {
         {
           id: 87,
           name: 'Abhishek Murali Kalluri',
-          image: 'https://ik.imagekit.io/shasta/thrustMIT_website/2019/Abhishek_Kalluri_ibYNWoNeH.jpeg?ik-sdk-version=javascript-1.4.3&updatedAt=1666975712320',
+          image: '/portraits/12aed5bd55b11e57.webp',
           atThrustMIT: 'Propulsion Member',
           currentWork: '',
           socials: {
@@ -1563,7 +1801,7 @@ export const alumniBySeason = {
         {
           id: 88,
           name: 'Ayushi Jha',
-          image: 'https://ik.imagekit.io/shasta/thrustMIT_website/2019/Ayushi_Jha_1J9mJ4NOm.jpeg?ik-sdk-version=javascript-1.4.3&updatedAt=1666975715401',
+          image: '/portraits/7e83441b5d8917f9.webp',
           atThrustMIT: 'Management Member',
           currentWork: '',
           socials: {
@@ -1574,7 +1812,7 @@ export const alumniBySeason = {
         {
           id: 89,
           name: 'Shubham Droliya',
-          image: 'https://ik.imagekit.io/shasta/thrustMIT_website/2019/Shubham_Droliya_ak6wOzBO8.jpeg?ik-sdk-version=javascript-1.4.3&updatedAt=1666975719244',
+          image: '/portraits/d3ab6c546a117f5c.webp',
           atThrustMIT: 'Treasurer',
           currentWork: '',
           socials: {
@@ -1584,7 +1822,7 @@ export const alumniBySeason = {
         {
           id: 90,
           name: 'Praveen Kumar Chaubey',
-          image: 'https://ik.imagekit.io/shasta/thrustMIT_website/2019/Praveen_Chaubey_6JM7BeAer.jpeg?ik-sdk-version=javascript-1.4.3&updatedAt=1666975715266',
+          image: '/portraits/76176b910a30b33f.webp',
           atThrustMIT: 'Avionics Member',
           currentWork: '',
           socials: {
@@ -1609,7 +1847,7 @@ export const alumniBySeason = {
         {
           id: 12,
           name: 'Amogh Govil',
-          image: 'https://ik.imagekit.io/sayou7z5b/amogh.jpeg?updatedAt=1705866056019',
+          image: '/portraits/ee1d48cee4de458a.webp',
           atThrustMIT: 'Co-Founder, Team Leader',
           currentWork: '',
           socials: {
@@ -1620,7 +1858,7 @@ export const alumniBySeason = {
         {
           id: 92,
           name: 'Surya Nittur',
-          image: 'https://ik.imagekit.io/shasta/thrustMIT_website/2018/Surya_azZdxJBOt.jpeg?ik-sdk-version=javascript-1.4.3&updatedAt=1666975214296',
+          image: '/portraits/c10efe5df7f6e92d.webp',
           atThrustMIT: 'Co-Founder, Team Manager',
           currentWork: '',
           socials: {
@@ -1631,7 +1869,7 @@ export const alumniBySeason = {
         {
           id: 93,
           name: 'Lokesh Kumar',
-          image: 'https://ik.imagekit.io/shasta/thrustMIT_website/2018/Lokesh_f6R0tSacNg.png?ik-sdk-version=javascript-1.4.3&updatedAt=1666975214287',
+          image: '/portraits/a73e2b5947953903.webp',
           atThrustMIT: 'Co-Founder, Mechanical Head',
           currentWork: '',
           socials: {
@@ -1642,7 +1880,7 @@ export const alumniBySeason = {
         {          
           id: 94,
           name: 'Vedang Kokil',
-          image: 'https://ik.imagekit.io/shasta/thrustMIT_website/2018/Vedang_OpDXgSKN1.jpeg?ik-sdk-version=javascript-1.4.3&updatedAt=1666975214293',
+          image: '/portraits/dd618ffa3215e246.webp',
           atThrustMIT: 'Co-Founder, Avionics Head',
           currentWork: '',
           socials: {
@@ -1653,7 +1891,7 @@ export const alumniBySeason = {
         {
           id: 95,
           name: 'M Vishnu Teja Chowdary',
-          image: 'https://ik.imagekit.io/shasta/thrustMIT_website/2018/Vishnu_teja_pbqLWBIlQq.jpeg?ik-sdk-version=javascript-1.4.3&updatedAt=1666975214295',
+          image: '/portraits/c7048d3ea15a5f5d.webp',
           atThrustMIT: 'Aerodynamics Head',
           currentWork: '',
           socials: {
@@ -1664,7 +1902,7 @@ export const alumniBySeason = {
         {
           id: 96,
           name: 'Nakul Gupta',
-          image: 'https://ik.imagekit.io/shasta/thrustMIT_website/2018/NakulGupta_3vDn3dzSo.jpg?ik-sdk-version=javascript-1.4.3&updatedAt=1666975214319',
+          image: '/portraits/d64f055ba07a9a02.webp',
           atThrustMIT: 'Structures Member',
           currentWork: '',
           socials: {
@@ -1675,7 +1913,7 @@ export const alumniBySeason = {
         {
           id: 97,
           name: 'Saurabh Vijay Bagare',
-          image: 'https://ik.imagekit.io/shasta/thrustMIT_website/2018/saurabh2_xQVn80H9R6?ik-sdk-version=javascript-1.4.3&updatedAt=1666978874167',
+          image: '/portraits/dbc31de4eef59338.webp',
           atThrustMIT: 'Aerodynamics Member',
           currentWork: '',
           socials: {
@@ -1685,7 +1923,7 @@ export const alumniBySeason = {
         {
           id: 98,
           name: 'Prashul Kumar',
-          image: 'https://ik.imagekit.io/shasta/thrustMIT_website/2018/prashul2_kuKHXVyww?ik-sdk-version=javascript-1.4.3&updatedAt=1666978939999',
+          image: '/portraits/9b5ce79d3acb77c0.webp',
           atThrustMIT: 'Structures Member',
           currentWork: '',
           socials: {
@@ -1696,7 +1934,7 @@ export const alumniBySeason = {
         {
           id: 99,
           name: 'Shubhankar Murar',
-          image: 'https://ik.imagekit.io/shasta/thrustMIT_website/2018/Shubhankar_Murar_IfRwh0hOp.jfif?ik-sdk-version=javascript-1.4.3&updatedAt=1666975214292',
+          image: '/portraits/304798b66504a310.webp',
           atThrustMIT: 'Management Member',
           currentWork: '',
           socials: {

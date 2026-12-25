@@ -20,24 +20,20 @@ export const shellContent = {
 };
 
 export const siteNavigation = [
-  { label: 'Mission', href: '/#mission', page: 'home' },
-  { label: 'Projects', href: '/#projects', page: 'home' },
-  { label: 'Team', href: '/team', page: 'team' },
-  { label: 'Journal', href: '/blog', page: 'blog' },
-  { label: 'Gallery', href: '/gallery', page: 'gallery' }
-];
-
-export const footerNavigation = [
+  { label: 'Home', href: '/' },
+  { label: 'Projects', href: '/projects' },
+  { label: 'Sponsorship', href: '/sponsorship' },
+  { label: 'Subsystems', href: '/subsystems/aerodynamics' },
   { label: 'Team', href: '/team' },
   { label: 'Alumni', href: '/alumni' },
-  { label: 'Join', href: '/join' },
-  { label: 'Project archive', href: '/#projects' },
-  { label: 'Contact', href: '/#contact' }
+  { label: 'Journal', href: '/blog' },
+  { label: 'Gallery', href: '/gallery' },
+  { label: 'Join', href: '/join' }
 ];
 
 export const notFoundNavigation = [
   { label: 'Home', href: '/' },
-  { label: 'Projects', href: '/#projects' },
+  { label: 'Projects', href: '/projects' },
   { label: 'Team', href: '/team' },
   { label: 'Contact', href: '/#contact' }
 ];
