@@ -2,6 +2,7 @@ import gsap from 'gsap';
 import { lazy, Suspense, useEffect, useMemo, useRef, useState } from 'react';
 import { vayuvegaStudyPoster } from '../data/media.js';
 import { SUBSYSTEMS, SUBSYSTEM_HIGHLIGHT_RADIUS } from '../data/subsystems.js';
+import PageHeader from './PageHeader.jsx';
 import StageErrorBoundary from './StageErrorBoundary.jsx';
 import './subsystem-page.css';
 
@@ -261,12 +262,11 @@ function createInspection(stations, pageRef, stageRef, labelsRef, leadersRef) {
   return { inner, outer, prepare, frame, logFraming };
 }
 
-/** @param {{ station: (typeof SUBSYSTEMS)[number], heading?: 'h1' | 'h2' }} props */
-function StationCopy({ station, heading = 'h2' }) {
-  const Heading = heading;
+/** @param {{ station: (typeof SUBSYSTEMS)[number] }} props */
+function StationCopy({ station }) {
   return (
     <>
-      <Heading>{station.title}</Heading>
+      <h2>{station.title}</h2>
       <p>{station.summary}</p>
       <ul>{station.specs.map((spec) => <li key={spec}>{spec}</li>)}</ul>
     </>
@@ -339,10 +339,10 @@ function SubsystemDossier({ subsystemId }) {
         <img src={vayuvegaStudyPoster.src} alt="Archived Vayuvega airframe CAD study." />
         <p>{studyCaption}</p>
       </div>
-      {stations.map((station, index) => (
+      {stations.map((station) => (
         <article key={station.id} className="subsystem-dossier-stop">
           <div className="subsystem-dossier-copy">
-            <StationCopy station={station} heading={index === 0 ? 'h1' : 'h2'} />
+            <StationCopy station={station} />
           </div>
         </article>
       ))}
@@ -384,5 +384,10 @@ function SubsystemDossier({ subsystemId }) {
 
 /** @param {{ subsystemId: string }} props */
 export default function SubsystemPage({ subsystemId }) {
-  return <SubsystemDossier key={subsystemId} subsystemId={subsystemId} />;
+  return (
+    <>
+      <PageHeader title="Subsystems" description="Explore the engineering disciplines behind each flight." />
+      <SubsystemDossier key={subsystemId} subsystemId={subsystemId} />
+    </>
+  );
 }

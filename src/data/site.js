@@ -109,8 +109,8 @@ export const contactContent = {
 export const routeContent = {
   team: {
     index: '01 / PEOPLE',
-    title: 'The team',
-    description: "Students and advisors working across the team's engineering disciplines.",
+    title: 'The Team',
+    description: 'Meet the students and advisors behind thrustMIT.',
     aside: 'ROSTER / CURRENT RECORD',
     groupTag: 'GROUP',
     recordCount: 'RECORDS',
@@ -119,8 +119,8 @@ export const routeContent = {
   },
   alumni: {
     index: '02 / ALUMNI',
-    title: 'An archive of people',
-    description: 'Browse the alumni records by season.',
+    title: 'Alumni',
+    description: 'Meet the people who helped build the team, season by season.',
     aside: 'PEOPLE / SEASONAL ARCHIVE',
     seasonTabLabel: 'Alumni seasons',
     emptyMessage: 'No alumni records are listed for this season.'
@@ -139,8 +139,8 @@ export const routeContent = {
   },
   blog: {
     index: '04 / JOURNAL',
-    title: 'Notes from the team',
-    description: 'Public articles from the thrustMIT team.',
+    title: 'Journal',
+    description: 'Stories and field notes from the thrustMIT team.',
     aside: 'PUBLIC ARTICLES / SUPABASE READ',
     searchLabel: 'Search articles',
     searchPlaceholder: 'Search articles',
@@ -154,8 +154,8 @@ export const routeContent = {
   },
   gallery: {
     index: '05 / IMAGE ARCHIVE',
-    title: 'From the field',
-    description: "Browse images from the team's public media collection.",
+    title: 'Gallery',
+    description: 'Photos and videos from the workshop and the launch field.',
     asideSuffix: 'PUBLIC MEDIA RECORDS',
     imageRecord: 'IMAGE',
     openImage: 'Open image archive record',

@@ -101,7 +101,7 @@ const ProjectDetail = ({ projectId, onBackToArchive, onOpenInquiry }) => {
             <ArrowLeft size={17} aria-hidden="true" />{projectDetailContent.archiveAction}
           </a>
           <div>
-            <p className="project-season">{project.seasonLabel}</p>
+            {project.seasonLabel && <p className="project-season">{project.seasonLabel}</p>}
             <KineticHeading>{project.name}</KineticHeading>
           </div>
           <a className="project-detail-text-link" href="#project-overview">Mission overview <ArrowRight size={16} aria-hidden="true" /></a>

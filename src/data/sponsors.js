@@ -55,6 +55,7 @@ export const sponsors = [
 export const sponsorshipTiers = [
   {
     name: 'Subsonic Partner',
+    featured: true,
     deliverables: [
       'Logo on website',
       'Shoutout on socials',
@@ -66,7 +67,6 @@ export const sponsorshipTiers = [
   },
   {
     name: 'Transonic Partner',
-    featured: true,
     deliverables: [
       'Logo on website',
       'Shoutout on socials',

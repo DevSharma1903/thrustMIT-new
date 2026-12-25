@@ -40,7 +40,7 @@ const GalleryPage = () => {
 
   return (
     <div className="inner-page gallery-page">
-      <PageHeader {...routeContent.gallery} aside={`${String(videoGalleryItems.length).padStart(2, '0')} VIDEO / ${String(galleryItems.length).padStart(2, '0')} IMAGE RECORDS`} />
+      <PageHeader {...routeContent.gallery} />
       <nav className="video-gallery-switcher" aria-label="Gallery sections">
         <a href="#videos">Video gallery</a>
         <a href="#images">Image archive</a>
