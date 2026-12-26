@@ -3,24 +3,38 @@ import { routeContent } from '../data/site.js';
 import PersonCard from './PersonCard.jsx';
 import PageHeader from './PageHeader.jsx';
 
+const roleOrder = (role) => {
+  if (role.split(' ').includes('Head')) return 0;
+  if (role === 'Junior Member') return 2;
+  return 1;
+};
+
+const rosterGroups = teamSections.map((section) => ({
+  ...section,
+  members: currentTeamMembers
+    .filter(({ tag }) => tag === section.tag)
+    .sort((a, b) => roleOrder(a.role) - roleOrder(b.role))
+})).filter(({ members }) => members.length);
+
 const Team = ({ onNavigate }) => (
   <div className="inner-page team-page">
     <PageHeader {...routeContent.team} />
     <section className="section-frame inner-index-section" aria-label="Team roster">
-      {teamSections.map((section) => {
-        const members = currentTeamMembers.filter((member) => member.tag === section.tag);
-        if (!members.length) return null;
-        return (
-          <section className="team-group" key={section.tag}>
-            <h2 className="team-group-heading">{section.title}</h2>
-            <div className="people-card-grid">
-              {members.map((member, memberIndex) => (
-                <PersonCard key={member.id} member={member} title={member.role} eager={section.tag === 'leader' && memberIndex < 4} />
-              ))}
-            </div>
-          </section>
-        );
-      })}
+      {rosterGroups.map(({ tag, title, members }) => (
+        <section className="team-group" key={tag}>
+          <h2 className="team-group-heading">{title}</h2>
+          <div className="people-card-grid">
+            {members.map((member, index) => (
+              <PersonCard
+                key={member.id}
+                member={member}
+                title={member.role}
+                eager={tag === 'leader' && index < 4}
+              />
+            ))}
+          </div>
+        </section>
+      ))}
     </section>
     <section className="section-frame page-cta-row">
       <p>{routeContent.team.recruitmentNote}</p>
