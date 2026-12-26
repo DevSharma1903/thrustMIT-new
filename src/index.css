@@ -2654,3 +2654,35 @@ a.sponsor-cell:hover {
   color: var(--accent);
   background: var(--surface-2);
 }
+
+:is(.team-page, .alumni-page) .person-card {
+  border-radius: 1.65rem;
+  transition: transform 320ms var(--ease-surface),
+              border-color 240ms ease,
+              box-shadow 320ms var(--ease-surface);
+}
+
+:is(.team-page, .alumni-page) .person-card-portrait {
+  border-radius: 1rem;
+}
+
+:is(.team-page, .alumni-page) .person-card:focus-within,
+:is(.team-page, .alumni-page) .person-card:hover {
+  border-color: var(--line-strong);
+}
+
+:is(.team-page, .alumni-page) .person-card:hover,
+:is(.team-page, .alumni-page) .person-card:hover img {
+  transform: none;
+}
+
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  :is(.team-page, .alumni-page) .person-card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 16px 30px -15px rgb(0 0 0 / 75%);
+  }
+
+  :is(.team-page, .alumni-page) .person-card:hover .person-card-portrait img {
+    transform: scale(1.045);
+  }
+}

@@ -53,6 +53,7 @@ const App = () => {
   const [menuOpen, setMenuOpen] = useState(false);
   const [inquiryOpen, setInquiryOpen] = useState(false);
   const lenisRef = useRef(null);
+  const resetScrollOnRoute = useRef(false);
   const archivePosition = useRef(0);
   const nextArchivePosition = useRef(0);
   const inProjectArchive = route.page === 'projects' || route.page === 'project-detail';
@@ -132,11 +133,15 @@ const App = () => {
   }, [inProjectArchive]);
 
   useLayoutEffect(() => {
-    if (route.page !== 'projects') return undefined;
-    const position = nextArchivePosition.current;
+    const startsAtTop = resetScrollOnRoute.current;
+    resetScrollOnRoute.current = false;
+    if (route.page !== 'projects' && !startsAtTop) return undefined;
+    const position = route.page === 'projects' ? nextArchivePosition.current : 0;
+    if (route.page === 'project-detail') {
+      document.getElementById('main-content')?.focus({ preventScroll: true });
+    }
     const restore = () => {
-      // The detail page was shorter. Refresh Lenis's cached scroll limit
-      // against the mounted archive before restoring the full offset.
+      // Sync Lenis against the destination layout before applying the scroll position.
       window.scrollTo({ top: position, behavior: 'instant' });
       lenisRef.current?.resize();
       lenisRef.current?.scrollTo(position, { immediate: true, force: true });
@@ -204,13 +209,10 @@ const App = () => {
     else if (nextRoute.page !== 'alumni') setSelectedAlumniYear(null);
     const fromProjectArchive = currentRoute.page === 'projects' && nextRoute.page === 'project-detail';
     window.history.pushState({ fromProjectArchive }, '', `${target.pathname}${target.hash}`);
+    resetScrollOnRoute.current = !target.hash && nextRoute.page !== 'projects';
     setRoute(nextRoute);
     setMenuOpen(false);
     setPendingSection(target.hash.slice(1));
-    if (!target.hash && nextRoute.page !== 'projects') {
-      if (lenisRef.current) lenisRef.current.scrollTo(0, { immediate: true });
-      else window.scrollTo({ top: 0, behavior: 'instant' });
-    }
   }, []);
 
   const returnToArchive = useCallback(() => {

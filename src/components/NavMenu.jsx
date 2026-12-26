@@ -9,7 +9,7 @@ const NavMenu = ({ open, onClose, onNavigate, onOpenInquiry }) => {
 
   useEffect(() => {
     if (!open) {
-      previousFocusRef.current?.focus?.();
+      previousFocusRef.current?.focus?.({ preventScroll: true });
       return undefined;
     }
     previousFocusRef.current = document.activeElement;
